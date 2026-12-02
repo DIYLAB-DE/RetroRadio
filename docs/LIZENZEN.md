@@ -9,6 +9,7 @@ Der eigene RetroRadio-Quellcode steht unter der **GNU GPL Version 3**, siehe [vo
 | Bestandteil | Herkunft und Lizenz | Beilage |
 | --- | --- | --- |
 | RetroRadio | DIYLAB-DE, GPL-3.0 | [GPLv3](../LICENSE) |
+| Web-Flasher unter `webflasher/` | Seite und Ablauf von DIYLAB-DE, GPL-3.0. Enthält unverändert esptool-js 0.7.1 von Espressif Systems (Apache-2.0) mit der Kompression pako 2.1.0 von Vitaly Puzrin und Andrei Tuputcyn (MIT, mit Teilen von zlib) | [Herkunft](../webflasher/esptool-js/README.md), [Apache-2.0](../webflasher/esptool-js/LICENSE), [pako](../webflasher/esptool-js/pako-LICENSE) |
 | audio-lite v0.2.0 | Veränderte Fassung von Wolle/schreibfaul1s ESP32-audioI2S 3.4.7, GPL-3.0 | [Herkunft und Änderungen](https://github.com/DIYLAB-DE/audio-lite/blob/v0.2.0/README.md), [Lizenz](https://github.com/DIYLAB-DE/audio-lite/blob/v0.2.0/LICENSE) |
 | MP3-Decoder in audio-lite | Auf Helix von RealNetworks basierend, separate Helix-Texte siehe unten | [Helix-Hinweis](lizenzen/Helix-LICENSE.txt), [RPSL](lizenzen/Helix-RPSL.txt), [RCSL](lizenzen/Helix-RCSL.txt) |
 | AAC-Decoder | libfaad2, M. Bakker/Nero AG, GPL-2.0-or-later laut Dateiköpfen | [GPLv2](lizenzen/GPL-2.txt), [Urhebervermerke im Decoder](https://github.com/DIYLAB-DE/audio-lite/tree/v0.2.0/src/aac_decoder) |

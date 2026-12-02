@@ -1,6 +1,5 @@
 // Skalenblatt des analogen VU-Meters, 218 mal 70 Bildpunkte
 //
-// Erzeugt mit scripts/vu/vu_blatt_tab5.py --skala 1 im Tab5-Projekt.
 // RGB565 mit geordnetem 8x8-Dithering für gleichmäßige Farbverläufe.
 // Die Lage der Werte folgt der Norm: Ein VU-Instrument schlägt proportional zur Spannung aus, 0 VU liegt bei 71 Prozent des Weges. Zahl, Teilstrich und Zeiger einer Marke liegen auf einer Geraden durch die Zeigerachse.
 //

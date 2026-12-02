@@ -3120,7 +3120,7 @@ void Visualizer::drawGonioInfo(float gainFactor, float peakL, float peakR)
             m_lastSquareStateR2 = false;
 
             // Alle Quadrate in einem Rutsch neu zeichnen
-            m_sprGonioInfo->setClipRect(baseXL, baseY, 162, SQH); // Kompletter Quadrat-Bereich
+            m_sprGonioInfo->setClipRect(baseXL, baseY, baseXR + 2 * SQW + GAP - baseXL, SQH); // Kompletter Quadrat-Bereich
             drawGonioSquare(baseXL, baseY, SQW, SQH, GONIO_INFO_COLOR_STANDBY);
             drawGonioSquare(baseXL + (SQW + GAP), baseY, SQW, SQH, GONIO_INFO_COLOR_STANDBY);
             drawGonioSquare(baseXR, baseY, SQW, SQH, GONIO_INFO_COLOR_STANDBY);

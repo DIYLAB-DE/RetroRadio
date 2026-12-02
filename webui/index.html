@@ -7851,10 +7851,11 @@ DISCLAIMER THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, 
       }
       if (!allStationsRemote.length) return;
       const current = remoteState.stationId ?? 0;
-      const next = Math.max(0, Math.min(allStationsRemote.length - 1, current + delta));
-      if (next !== current) {
-        setStation(next);
-      }
+      // Leere Plätze überspringen: Das Gerät nimmt sie an und spielt dann den ersten belegten Sender der Liste. Am Listenende gibt es keinen Umlauf.
+      let next = current + delta;
+      while (next >= 0 && next < allStationsRemote.length && !allStationsRemote[next].url) next += delta;
+      if (next < 0 || next >= allStationsRemote.length) return;
+      setStation(next);
     }
 
     async function resetEqualizerRetro() {

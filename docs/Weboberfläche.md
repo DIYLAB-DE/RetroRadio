@@ -16,7 +16,7 @@ Der Status zeigt WLAN-Verbindung, Zeitsynchronisation und Systemdaten. Hier lass
 
 ## Radiosteuerung und Senderpflege
 
-Die Radiosteuerung erscheint, wenn das **Internetradio am Gerät geöffnet** ist. Sie zeigt aktuellen Sender, Titel und Favoriten sowie die Senderskala. Die Regler ändern Lautstärke, Balance, Tiefen, Mitten und Höhen. Die beiden Pfeile wechseln den Sender, die Lautsprechertaste schaltet stumm beziehungsweise wieder hörbar.
+Die Radiosteuerung erscheint, wenn das **Internetradio am Gerät geöffnet** ist. Sie zeigt aktuellen Sender, Titel und Favoriten sowie die Senderskala. Die Regler ändern Lautstärke, Balance, Tiefen, Mitten und Höhen. Die beiden Pfeile wechseln zum vorigen oder nächsten Sender und überspringen leere Senderplätze, die Lautsprechertaste schaltet stumm beziehungsweise wieder hörbar.
 
 [![Radiosteuerung](bilder/web/radio-klein.png)](bilder/web/radio.png)
 

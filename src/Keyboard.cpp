@@ -113,7 +113,7 @@ const KeyDef Keyboard::LAYOUT_UPPERCASE[Keyboard::Layout::KEYBOARD_ROWS][Keyboar
     {
         K("°", "°", 1.0f),
         K("!", "!", 1.0f),
-        K("\\", "\\", 1.0f),
+        K("\"", "\"", 1.0f),
         K("§", "§", 1.0f),
         K("$", "$", 1.0f),
         K("%", "%", 1.0f),
@@ -410,7 +410,7 @@ const KeyDef Keyboard::LAYOUT_EN_LOWERCASE[Keyboard::Layout::KEYBOARD_ROWS][Keyb
         K("m", "m", 1.0f),
         K(",", ",", 1.0f),
         K(".", ".", 1.0f),
-        K("-", "-", 1.0f),
+        K("/", "/", 1.0f),
         K_R("^SHIFT:24^", "SHIFT", 1.5f),
         K_END},
     // 5. Zeile
@@ -489,7 +489,7 @@ const KeyDef Keyboard::LAYOUT_EN_UPPERCASE[Keyboard::Layout::KEYBOARD_ROWS][Keyb
         K("M", "M", 1.0f),
         K(";", ";", 1.0f),
         K(":", ":", 1.0f),
-        K("_", "_", 1.0f),
+        K("?", "?", 1.0f),
         K_R("^SHIFT:24^", "SHIFT", 1.5f),
         K_END},
     // 5. Zeile
@@ -554,7 +554,7 @@ const KeyDef Keyboard::LAYOUT_EN_SYMBOLS_LOWERCASE[Keyboard::Layout::KEYBOARD_RO
         K("l", "l", 1.0f),
         K("ö", "ö", 1.0f),
         K("ä", "ä", 1.0f),
-        K("\\", "\\", 1.0f),
+        K("#", "#", 1.0f),
         K_END},
     // 4. Zeile
     {
@@ -566,9 +566,9 @@ const KeyDef Keyboard::LAYOUT_EN_SYMBOLS_LOWERCASE[Keyboard::Layout::KEYBOARD_RO
         K("b", "b", 1.0f),
         K("n", "n", 1.0f),
         K("m", "m", 1.0f),
-        K(",", ",", 1.0f),
-        K(".", ".", 1.0f),
-        K("-", "-", 1.0f),
+        K("<", "<", 1.0f),
+        K(">", ">", 1.0f),
+        K("|", "|", 1.0f),
         K_R("^SHIFT:24^", "SHIFT", 1.5f),
         K_END},
     // 5. Zeile
@@ -645,9 +645,9 @@ const KeyDef Keyboard::LAYOUT_EN_SYMBOLS_UPPERCASE[Keyboard::Layout::KEYBOARD_RO
         K("B", "B", 1.0f),
         K("N", "N", 1.0f),
         K("M", "M", 1.0f),
-        K(";", ";", 1.0f),
-        K(":", ":", 1.0f),
-        K("_", "_", 1.0f),
+        K("<", "<", 1.0f),
+        K(">", ">", 1.0f),
+        K("|", "|", 1.0f),
         K_R("^SHIFT:24^", "SHIFT", 1.5f),
         K_END},
     // 5. Zeile
@@ -1009,7 +1009,7 @@ void Keyboard::setupAndDrawLayout()
         Layout::KEYBOARD_PART_HEIGHT,
         Theme::ColorMainBackGround);
 
-    // Layout auswählen (Sprach-Switch nach DayView-Pointer-Switch-Pattern)
+    // Layout auswählen
     const bool en = (I18n::currentLang() == LangIndex::EN);
     const KeyDef(*layout)[Layout::MAX_COLS];
     switch (m_state)

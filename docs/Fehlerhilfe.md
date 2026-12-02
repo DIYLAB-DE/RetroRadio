@@ -6,6 +6,9 @@
 | --- | --- |
 | Kein serieller Anschluss | Datenkabel statt Ladekabel verwenden. Buchse und UART-Schalter nach der [Erstinstallation](RetroRadio-Ersteinrichtung.md) prüfen. Unter Linux Geräteberechtigungen, unter Windows und macOS gegebenenfalls den passenden Treiber kontrollieren. |
 | Upload-Port belegt | Serielle Monitore und andere Programme schließen, die denselben Anschluss geöffnet haben. Danach den aktuell erkannten Port erneut auswählen. |
+| Web-Flasher zeigt keinen Anschluss | Datenkabel verwenden. Buchse und UART-Schalter müssen zusammenpassen: **UART** mit UART1 für die Erstinstallation, **USB** mit UART2 für Updates. Chrome, Edge, Opera oder Firefox ab Version 160 auf einem Rechner verwenden. |
+| Web-Flasher: Gerät antwortet nicht | Andere Programme und Browser-Tabs schließen, die den Anschluss belegen. Hilft das nicht, **BOOT** gedrückt halten, **RESET** kurz drücken, **BOOT** loslassen und erneut verbinden. |
+| Bildschirm bleibt nach dem Web-Flasher dunkel | Einmal **RESET** drücken oder die Stromversorgung kurz trennen. Nach einem Abbruch während der Übertragung erneut verbinden und die Installation wiederholen. |
 | Board startet nach der Erstinstallation nicht | Richtiges 8-/16-MB-Environment, Buchse, Schalterstellung und stabile Versorgung kontrollieren. Nach erfolgreichem Upload RESET drücken. Den Wechsel von UART1 zu USB vollständig nach Anleitung durchführen. |
 | WLAN bleibt getrennt | 2,4-GHz-Netz, Passwort und aktiviertes Profil prüfen. Verbindungstest ausführen, speichern und den angebotenen Neustart durchführen. |
 | Browser erreicht das Radio nicht | Die aktuelle IP am Gerät ablesen. Rechner und Radio müssen sich erreichen können, Gastnetz-/Client-Isolation kann das verhindern. Mit `http://` öffnen. |

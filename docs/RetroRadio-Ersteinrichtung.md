@@ -4,9 +4,22 @@
 
 Diese Anleitung führt Dich vom fabrikneuen Waveshare-Display zum gestarteten RetroRadio. Du bereitest das Projekt unter Windows, Linux oder macOS in Visual Studio Code mit PlatformIO vor, überträgst die Firmware zunächst über UART1 und wechselst anschließend auf die USB-Buchse. Danach kannst Du denselben Projektordner zum Lesen und Bearbeiten des Quellcodes und für spätere Aktualisierungen verwenden.
 
-**Stand: 24.11.2026, v26.11.24.** Der vollständige Installationsablauf wurde am 23.09.2026 unter Linux mit einem ESP32-S3-Touch-LCD-7, PCB 1.1, 8 MB Flash und 8 MB PSRAM praktisch bestätigt: Erstinstallation über UART1, Wechsel auf USB und erneuter erfolgreicher Upload. Die Schritte für Windows und macOS stützen sich auf die offiziellen Software- und Treiberunterlagen, eigene Durchläufe auf diesen Systemen stehen noch aus. Die 16-MB-Projektumgebung ist vorhanden, eine Erstinstallation auf dieser Boardvariante ist noch nicht praktisch bestätigt.
+**Stand: 02.12.2026, v26.12.2.** Der vollständige Installationsablauf wurde am 23.09.2026 unter Linux mit einem ESP32-S3-Touch-LCD-7, PCB 1.1, 8 MB Flash und 8 MB PSRAM praktisch bestätigt: Erstinstallation über UART1, Wechsel auf USB und erneuter erfolgreicher Upload. Die Schritte für Windows und macOS stützen sich auf die offiziellen Software- und Treiberunterlagen, eigene Durchläufe auf diesen Systemen stehen noch aus. Die 16-MB-Projektumgebung ist vorhanden, eine Erstinstallation auf dieser Boardvariante ist noch nicht praktisch bestätigt.
 
 > Beginne mit dem Displayboard ohne angeschlossene Audio-Hardware und weitere externe Module. RetroRadio aktiviert den USB-Anschluss selbst. Eine Zwischen-Firmware ist nicht erforderlich, die ab Werk installierte Demo kann direkt ersetzt werden.
+
+## Ohne PlatformIO: der Web-Flasher
+
+Der [Web-Flasher](https://diylab-de.github.io/RetroRadio/) überträgt die fertige Firmware direkt aus dem Browser auf das Board. Du brauchst dafür weder Visual Studio Code noch PlatformIO, nur ein USB-C-Datenkabel und Chrome, Edge, Opera oder Firefox ab Version 160 auf einem Rechner. Die Seite erkennt die Flashgröße des Boards (8 MB oder 16 MB) und entscheidet selbst, ob es ein Update oder eine Erstinstallation wird.
+
+| Weg | Buchse am Board | UART-Umschalter | Anschluss im Browser |
+| --- | --- | --- | --- |
+| Erstinstallation auf ein neues Board | UART1 / UART | UART1 | meist „USB Single Serial“ |
+| Update eines laufenden RetroRadio | USB | UART2 | meist „USB JTAG/serial debug unit“ |
+
+Bei einem Update bleiben Einstellungen, PIN, WLAN-Zugangsdaten und Sender erhalten. Bei der Erstinstallation liest die Seite vorher den ganzen Speicher des Boards als Sicherung und bietet ihn zum Speichern an. Danach schreibt sie Bootloader, Partitionstabelle und Firmware. Stecke anschließend das Kabel in die Buchse **USB** und stelle den UART-Umschalter auf **UART2**. Weiter geht es mit Abschnitt 9.
+
+Die Abschnitte 1 bis 8 beschreiben den Weg über PlatformIO. Er bleibt für alle, die den Quellcode lesen, ändern oder selbst bauen möchten.
 
 ## 1. Was Du brauchst
 

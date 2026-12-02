@@ -11,6 +11,7 @@ RetroRadio ist ein PlatformIO-Projekt mit Arduino-ESP32 für den ESP32-S3. Das D
 | `lib/kissfft/` | FFT-Bibliothek für die Audioauswertung |
 | `boards/` | Boardbeschreibungen für 8 und 16 MB Flash |
 | `webui/index.html` | Quelltext der eingebetteten Weboberfläche |
+| `webflasher/` | Seite des Web-Flashers, der die fertige Firmware aus dem Browser überträgt |
 | `scripts/` | Erzeugen des Web-Headers und Bereitstellen der festen Firmware-Versionsangaben |
 | `platformio.ini` | Gemeinsame Build-Einstellungen und die beiden Umgebungen |
 | `partitions_8mb.csv`, `partitions_16mb.csv` | Partitionierung der jeweiligen Flashgröße |

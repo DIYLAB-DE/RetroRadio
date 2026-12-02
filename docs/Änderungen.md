@@ -2,6 +2,30 @@
 
 [RetroRadio](../README.md) > [Dokumentation](../README.md#dokumentation) > Änderungen
 
+## v26.12.2
+
+### Neu
+
+- **Web-Flasher:** Die fertige Firmware lässt sich unter [diylab-de.github.io/RetroRadio](https://diylab-de.github.io/RetroRadio/) direkt aus dem Browser auf das Board übertragen, zur Erstinstallation und für Updates, ohne PlatformIO. Die Seite erkennt 8 MB und 16 MB Flash selbst. Bei einem Update bleiben Einstellungen und Sender erhalten.
+- **Serielle Protokollausgabe:** Bei eingeschalteter Ausgabe über USB erscheinen die Meldungen `slow stream` und `Stream lost` als Zeilen mit `[audio] Info:`. Sie zeigen, wann ein Sender zu langsam liefert oder die Verbindung abreißt.
+
+### Geändert
+
+- **Werksliste, neue Adressen:** Radio Paradiso Berlin, JazzRadio 106.8, Flux 90s und Flux BoomFM. Unter Flux BoomFM spielt jetzt der Kanal BoomFM Classics.
+- **Werksliste, neue Belegung:** Rasta Radio und Berlin Bohème gibt es beim Sender nicht mehr. An ihre Stelle treten Flux 2000er auf Platz 44 direkt hinter Flux 90s und Indie Disco auf Platz 56. Die Kanäle von Flux Klubradio bis Yoga Sounds rücken um einen Platz nach hinten.
+- **Gespeicherte Senderliste:** Sie bleibt bei einem Update unverändert. Die neue Werksliste gilt erst nach **Reset** der Senderliste in der Weboberfläche oder nach den Werkseinstellungen. Einzelne Adressen lassen sich dort auch über **Bearbeiten** von Hand eintragen.
+
+### Behoben
+
+- **Bildschirmtastatur:** Es fehlten Zeichen. Deutsch gibt es jetzt das Anführungszeichen `"` (Umschalt und 2), Englisch `/`, `?`, `#`, `|`, `<` und `>`. Damit lassen sich in beiden Sprachen alle druckbaren ASCII-Zeichen eingeben, etwa in einem WLAN-Passwort.
+- **Goniometer:** Nach Pause, Stopp oder Senderwechsel bleibt kein roter Rest im rechten äußeren Pegelquadrat stehen.
+- **Dateimanager im Browser:** Ein Ordner lässt sich nicht mehr in sich selbst umbenennen, etwa `Musik` nach `Musik/alt`. Es erscheint die Meldung „Ein Ordner kann nicht in sich selbst verschoben werden“, der Ordner bleibt erhalten.
+- **Senderwechsel im Browser:** Die beiden Pfeile überspringen leere Senderplätze. Zuvor sprang das Radio von einem leeren Platz an den Anfang der Liste. Am ersten und letzten belegten Sender passiert nichts.
+
+### Bekannt und offen
+
+Das Displaybild kann weiterhin kurz seitlich zucken. Diese Version enthält keine nachgewiesene Behebung. Eine Meldung zu einzelnen hängenden Sendern nach dem Update auf v26.11.24 ließ sich nicht nachstellen, die neuen Protokollzeilen sollen die Ursache eingrenzen. Die fünf Kanäle von Radio Paradise auf den Plätzen 34 bis 38 lehnen Verbindungen zeitweise ab, wenn der Sender seine Hörergrenze erreicht hat. Beim Umbenennen über FTP gibt es die Prüfung auf Ordner in sich selbst nicht. Die 16-MB-Boardvariante und vollständige Erstinstallationen unter Windows und macOS sind noch nicht praktisch geprüft.
+
 ## v26.11.24
 
 ### Geändert

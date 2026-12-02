@@ -511,6 +511,10 @@ void AudioManager::handleInfo(const Audio::msg_t &msg)
     if (!msg.msg)
         return;
 
+    // Nur die beiden Meldungen der Stream-Überwachung ausgeben. Sie entstehen in audio.loop(), andere Info-Meldungen kommen auch aus dem Audio-Task.
+    if (strstr(msg.msg, "slow stream") || strstr(msg.msg, "Stream lost"))
+        LOG_AUDIO_F("Info: %s", msg.msg);
+
     enqueueEvent_(AudioManagerEventType::INFO, msg.msg);
 }
 

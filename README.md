@@ -18,7 +18,7 @@ Der aktuelle Änderungsumfang steht unter [Änderungen](docs/Änderungen.md). Di
 | --- | --- |
 | Nachbauen | [Bauteile](docs/Bauteile.md), [Aufbau](docs/Aufbau.md), [Fotogalerie](docs/Fotogalerie.md) |
 | Drucken und bearbeiten | [3MF-Projekte und STEP-Dateien](docs/hardware/README.md) |
-| Installieren | [Windows, Linux und macOS mit VS Code/PlatformIO](docs/RetroRadio-Ersteinrichtung.md), [PDF herunterladen](docs/RetroRadio-Ersteinrichtung.pdf) |
+| Installieren | [Web-Flasher im Browser](https://diylab-de.github.io/RetroRadio/), [Windows, Linux und macOS mit VS Code/PlatformIO](docs/RetroRadio-Ersteinrichtung.md), [PDF herunterladen](docs/RetroRadio-Ersteinrichtung.pdf) |
 | Benutzen | [Gerätebedienung](docs/Bedienung.md), [Radio und SD-Player](docs/Radio-und-Musik.md), [Weboberfläche](docs/Weboberfläche.md) |
 | Werkzeuge | [Alle 38 Werkzeuge mit Bildern](docs/werkstatt/README.md) |
 | Externe Dienste | [Google und Flugradar](docs/dienste/README.md), [Datenquellen](docs/Datenquellen.md) |
@@ -100,6 +100,8 @@ Meine Geräte laufen am Schreibtisch bei moderater Lautstärke an den USB-Buchse
 Die Verdrahtung ist als [Gesamtübersicht](docs/hardware/pläne/RetroRadio-Verdrahtungsplan-1.png) und [Detailseite](docs/hardware/pläne/RetroRadio-Verdrahtungsplan-2.png) dargestellt. Beide Seiten stehen zusammen als [Verdrahtungsplan im PDF-Format zum Herunterladen](docs/hardware/pläne/RetroRadio-Verdrahtungsplan.pdf) bereit.
 
 ## Nachbau und Inbetriebnahme
+
+Am schnellsten kommt die Firmware mit dem [Web-Flasher](https://diylab-de.github.io/RetroRadio/) auf das Board: Die Seite überträgt die fertige Firmware direkt aus dem Browser, zur Erstinstallation und für Updates. Sie erkennt die Flashgröße selbst, PlatformIO ist dafür nicht nötig.
 
 Das Projekt lässt sich in Visual Studio Code mit PlatformIO öffnen, bearbeiten, bauen und auf das Gerät übertragen. Die PCB-Revision erkennst Du am Versionsaufdruck auf der Displayplatine. Beide Revisionen haben dieselbe SKU **27078**. Für die beiden Speicherbestückungen stehen passende Projektumgebungen bereit:
 

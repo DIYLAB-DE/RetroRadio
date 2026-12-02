@@ -2090,6 +2090,18 @@ void setupRoutes(AsyncWebServer &server, LGFX &tft, StationManager &stationManag
             return;
         }
 
+        // FATFS prüft nicht, ob das Ziel im Quellordner liegt. Der Ordner hinge danach an sich selbst und wäre samt Inhalt unerreichbar. FAT unterscheidet Groß- und Kleinschreibung nicht, verglichen wird deshalb ohne sie (nur ASCII).
+        const char *oldStr = oldPath.c_str();
+        const char *newStr = newPath.c_str();
+        size_t oldLength = strlen(oldStr);
+        while (oldLength > 1 && oldStr[oldLength - 1] == '/')
+            --oldLength;
+        if (oldLength > 0 && strlen(newStr) > oldLength && newStr[oldLength] == '/' && strncasecmp(newStr, oldStr, oldLength) == 0) {
+            LOG_WARNING_F("rename abgelehnt (Ziel liegt im Quellordner): %s -> %s", oldStr, newStr);
+            request->send(400, "application/json", "{\"error\":\"Ein Ordner kann nicht in sich selbst verschoben werden\"}");
+            return;
+        }
+
         if (!SD.exists(oldPath)) {
             LOG_ERROR_F("Alter Pfad nicht gefunden: %s", oldPath.c_str());
             request->send(404, "application/json", "{\"error\":\"Alter Pfad nicht gefunden\"}");
