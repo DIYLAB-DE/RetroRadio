@@ -1,0 +1,100 @@
+{
+  "format": 1,
+  "name": "RetroRadio",
+  "chip": "ESP32-S3",
+  "version": "v26.12.2",
+  "datum": "02.12.2026",
+  "quelle": "https://github.com/DIYLAB-DE/RetroRadio/tree/v26.12.2",
+  "fassungen": [
+    {
+      "umgebung": "waveshare_esp32s3_lcd7_8mb",
+      "flash_groesse": 8388608,
+      "dateien": [
+        {
+          "name": "bootloader.bin",
+          "pfad": "v26.12.2/waveshare_esp32s3_lcd7_8mb/bootloader.bin",
+          "adresse": 0,
+          "groesse": 19984,
+          "sha256": "11e0d446204ff66d7fa903f50b3db73d07ac4b504832e2a7435f2d55b6d3d588",
+          "md5": "25fa99f15c4941a552b5a83656cbdb53"
+        },
+        {
+          "name": "partitions.bin",
+          "pfad": "v26.12.2/waveshare_esp32s3_lcd7_8mb/partitions.bin",
+          "adresse": 32768,
+          "groesse": 3072,
+          "sha256": "4bd30584fa5ca5716dc7cf6d23de7e3faa6bcad44fee9e213860d3bef604534c",
+          "md5": "9af189a1c35edc7e3f930eb08e51963d"
+        },
+        {
+          "name": "firmware.bin",
+          "pfad": "v26.12.2/waveshare_esp32s3_lcd7_8mb/firmware.bin",
+          "adresse": 65536,
+          "groesse": 4615520,
+          "sha256": "ef18114c33d750ab98321a3c62faebd613ba5eb7e8460c6ba50eb795fffaf0ae",
+          "md5": "2ea82a46eff67adeb4ac2a1516d0a17d"
+        }
+      ],
+      "loeschen": [
+        {
+          "name": "nvs",
+          "adresse": 36864,
+          "groesse": 20480,
+          "md5": "442acb167f97214178da962aa76cddb6"
+        },
+        {
+          "name": "stations",
+          "adresse": 8224768,
+          "groesse": 32768,
+          "md5": "3df7b33399422731e8e5615785c0536d"
+        }
+      ],
+      "fruehere_app": []
+    },
+    {
+      "umgebung": "waveshare_esp32s3_lcd7_16mb",
+      "flash_groesse": 16777216,
+      "dateien": [
+        {
+          "name": "bootloader.bin",
+          "pfad": "v26.12.2/waveshare_esp32s3_lcd7_16mb/bootloader.bin",
+          "adresse": 0,
+          "groesse": 19984,
+          "sha256": "5403ba8cdf81cbb47f2debe13c0f5ff5903540075ccaf3fac65f0ee68213cb7d",
+          "md5": "5cdf7a50ad8433dd53719d1f45d69441"
+        },
+        {
+          "name": "partitions.bin",
+          "pfad": "v26.12.2/waveshare_esp32s3_lcd7_16mb/partitions.bin",
+          "adresse": 32768,
+          "groesse": 3072,
+          "sha256": "443a8a9623cf58c305b6ea20e4cce66f00af54a3b8f828dd161ba558e24a03c4",
+          "md5": "53ff4775393c8e770578c1df668e2c0c"
+        },
+        {
+          "name": "firmware.bin",
+          "pfad": "v26.12.2/waveshare_esp32s3_lcd7_16mb/firmware.bin",
+          "adresse": 65536,
+          "groesse": 4615536,
+          "sha256": "44193f69274e735bf83979f2fadeb46a83cd4fc8702a2c6e98f242db970e571b",
+          "md5": "365ac3ecbd6d21428fb1f818693755ca"
+        }
+      ],
+      "loeschen": [
+        {
+          "name": "nvs",
+          "adresse": 36864,
+          "groesse": 20480,
+          "md5": "442acb167f97214178da962aa76cddb6"
+        },
+        {
+          "name": "stations",
+          "adresse": 8224768,
+          "groesse": 32768,
+          "md5": "3df7b33399422731e8e5615785c0536d"
+        }
+      ],
+      "fruehere_app": []
+    }
+  ]
+}
