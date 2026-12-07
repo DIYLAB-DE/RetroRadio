@@ -2,9 +2,9 @@
   "format": 1,
   "name": "RetroRadio",
   "chip": "ESP32-S3",
-  "version": "v26.12.2",
-  "datum": "02.12.2026",
-  "quelle": "https://github.com/DIYLAB-DE/RetroRadio/tree/v26.12.2",
+  "version": "v26.12.7",
+  "datum": "07.12.2026",
+  "quelle": "https://github.com/DIYLAB-DE/RetroRadio/tree/v26.12.7",
   "fassungen": [
     {
       "umgebung": "waveshare_esp32s3_lcd7_8mb",
@@ -12,7 +12,7 @@
       "dateien": [
         {
           "name": "bootloader.bin",
-          "pfad": "v26.12.2/waveshare_esp32s3_lcd7_8mb/bootloader.bin",
+          "pfad": "v26.12.7/waveshare_esp32s3_lcd7_8mb/bootloader.bin",
           "adresse": 0,
           "groesse": 19984,
           "sha256": "11e0d446204ff66d7fa903f50b3db73d07ac4b504832e2a7435f2d55b6d3d588",
@@ -20,7 +20,7 @@
         },
         {
           "name": "partitions.bin",
-          "pfad": "v26.12.2/waveshare_esp32s3_lcd7_8mb/partitions.bin",
+          "pfad": "v26.12.7/waveshare_esp32s3_lcd7_8mb/partitions.bin",
           "adresse": 32768,
           "groesse": 3072,
           "sha256": "4bd30584fa5ca5716dc7cf6d23de7e3faa6bcad44fee9e213860d3bef604534c",
@@ -28,11 +28,11 @@
         },
         {
           "name": "firmware.bin",
-          "pfad": "v26.12.2/waveshare_esp32s3_lcd7_8mb/firmware.bin",
+          "pfad": "v26.12.7/waveshare_esp32s3_lcd7_8mb/firmware.bin",
           "adresse": 65536,
-          "groesse": 4615520,
-          "sha256": "ef18114c33d750ab98321a3c62faebd613ba5eb7e8460c6ba50eb795fffaf0ae",
-          "md5": "2ea82a46eff67adeb4ac2a1516d0a17d"
+          "groesse": 4629904,
+          "sha256": "f112f88fa3e578ca67de6d3eac8222c685c42ffe5d899f9d0ba86683a0d8c78d",
+          "md5": "8b5825fbdd9e985c0fe1ebd13c6f077d"
         }
       ],
       "loeschen": [
@@ -57,7 +57,7 @@
       "dateien": [
         {
           "name": "bootloader.bin",
-          "pfad": "v26.12.2/waveshare_esp32s3_lcd7_16mb/bootloader.bin",
+          "pfad": "v26.12.7/waveshare_esp32s3_lcd7_16mb/bootloader.bin",
           "adresse": 0,
           "groesse": 19984,
           "sha256": "5403ba8cdf81cbb47f2debe13c0f5ff5903540075ccaf3fac65f0ee68213cb7d",
@@ -65,7 +65,7 @@
         },
         {
           "name": "partitions.bin",
-          "pfad": "v26.12.2/waveshare_esp32s3_lcd7_16mb/partitions.bin",
+          "pfad": "v26.12.7/waveshare_esp32s3_lcd7_16mb/partitions.bin",
           "adresse": 32768,
           "groesse": 3072,
           "sha256": "443a8a9623cf58c305b6ea20e4cce66f00af54a3b8f828dd161ba558e24a03c4",
@@ -73,11 +73,11 @@
         },
         {
           "name": "firmware.bin",
-          "pfad": "v26.12.2/waveshare_esp32s3_lcd7_16mb/firmware.bin",
+          "pfad": "v26.12.7/waveshare_esp32s3_lcd7_16mb/firmware.bin",
           "adresse": 65536,
-          "groesse": 4615536,
-          "sha256": "44193f69274e735bf83979f2fadeb46a83cd4fc8702a2c6e98f242db970e571b",
-          "md5": "365ac3ecbd6d21428fb1f818693755ca"
+          "groesse": 4629920,
+          "sha256": "1ea9e072a299ac4a30d912735b0285d1348cded01a04ac787a5d8e0d68b9a292",
+          "md5": "295affe03b730db6e8e31eb9f891caf1"
         }
       ],
       "loeschen": [
