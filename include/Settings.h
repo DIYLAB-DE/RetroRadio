@@ -108,6 +108,7 @@ private:
     enum class Panel : uint8_t
     {
         WIFI,
+        BLUETOOTH,
         TIME,
         TIME_WINDOW,
         WEATHER,
@@ -210,6 +211,9 @@ private:
     Button m_btnPassword; ///< WLAN: Passwort
     Button m_btnTest;     ///< WLAN: Test
     Button m_btnDelete;   ///< WLAN: Löschen
+    Button m_btnBtLink;   ///< Bluetooth: Verbinden, Trennen oder Abbrechen
+    Button m_btnBtForget; ///< Bluetooth: Gerät vergessen
+    Button m_btnBtSearch; ///< Bluetooth: Geräte suchen
     Button m_btnRestart;  ///< Info: Neustart
     Button m_btnReset;    ///< Info: Zurücksetzen
     Button m_cloudVisibilityButton; ///< Cloud: Werte anzeigen oder verstecken
@@ -252,6 +256,9 @@ private:
     char m_plzEntry[8] = {0};    ///< Aktuell eingetippte Postleitzahl (max. 5 Ziffern + Nullbyte)
     int  m_plzLen = 0;           ///< Anzahl eingegebener Ziffern
     char m_plzBaseline[8] = {0}; ///< Stand beim letzten Speichern oder Init
+    uint32_t m_btVersion = 0;         ///< Zuletzt gezeichneter Stand des Bluetooth-Senders
+    unsigned long m_btDrawnMs = 0;    ///< Zeitpunkt der letzten Auffrischung des Bluetooth-Panels
+    uint8_t m_audioShownVolume = 0xFF; ///< Zuletzt im Klang-Footer gezeichnete Lautstärke
     bool m_lastObservedWifi = false; ///< Letzter beobachteter WLAN-Zustand für Panel-Updates
     unsigned long m_lastInfoRefreshMs = 0; ///< Zeitpunkt des letzten Info-Panel-Refreshs
 
@@ -341,6 +348,7 @@ private:
     void drawClock();
 
     void drawPanelWifi(Gfx_Sprite *spr);
+    void drawPanelBluetooth(Gfx_Sprite *spr);
     void drawWifiRow(Gfx_Sprite *spr, int idx, const Rect &r, bool selected);
     void drawPanelGeneral(Gfx_Sprite *spr);
     void drawPanelSecurity(Gfx_Sprite *spr);
@@ -382,6 +390,13 @@ private:
     void handleMenuTouch(int32_t tx, int32_t ty);
     void handleWorkTouch(int32_t tx, int32_t ty);
     void handleWifiTouch(int sx, int sy);
+    Rect btCardRect() const;            ///< Lage der Gerätekarte im Bluetooth-Panel
+    Rect btCardButtonRect(int slot) const; ///< Lage der Knöpfe in der Gerätekarte, 0 = verbinden oder trennen, 1 = vergessen
+    Rect btSearchRect() const;          ///< Lage des Suchknopfes
+    Rect btHitRect(int row) const;      ///< Lage einer Trefferzeile
+    int btSortedHits(uint8_t (&order)[4]) const; ///< Liefert die stärksten Treffer als Indizes und ihre Anzahl
+    void handleBluetoothTouch(int sx, int sy);
+    void startBluetoothForgetDialog();
     void handleGeneralTouch(int sx, int sy);
     void handleSecurityTouch(int sx, int sy);
     Rect pinLockToggleRect() const; ///< Lage des Umschalters auf der Sicherheitsseite

@@ -16,6 +16,7 @@ namespace
     const char DE_SEC_SYSTEM[] PROGMEM = "System";
 
     const char DE_MENU_WIFI[] PROGMEM = "WLAN";
+    const char DE_MENU_BLUETOOTH[] PROGMEM = "Bluetooth";
     const char DE_MENU_TIME[] PROGMEM = "Zeit & Zeitserver";
     const char DE_MENU_TIME_WINDOW[] PROGMEM = "Zeitfenster";
     const char DE_MENU_WEATHER[] PROGMEM = "Wetter";
@@ -294,6 +295,30 @@ namespace
     const char DE_APPEARANCE_HINT[] PROGMEM = "Ein langer Druck auf das Auge in der Skala schaltet ebenfalls um.";
     const char DE_APPEARANCE_SAVED_MSG[] PROGMEM = "Anzeige gespeichert.";
 
+    const char DE_BT_TITLE[] PROGMEM = "Bluetooth";
+    const char DE_BT_SUBTITLE[] PROGMEM = "Kopfhörer und Lautsprecher";
+    const char DE_BT_NO_SENDER[] PROGMEM = "Kein Bluetooth-Sender gefunden";
+    const char DE_BT_NO_SENDER_HINT[] PROGMEM = "Das Zusatzmodul ist nicht angeschlossen.";
+    const char DE_BT_NO_DEVICE[] PROGMEM = "Noch kein Gerät gekoppelt";
+    const char DE_BT_NO_DEVICE_HINT[] PROGMEM = "Suche ein Gerät und tippe es an.";
+    const char DE_BT_CONNECTED[] PROGMEM = "verbunden";
+    const char DE_BT_CONNECTING[] PROGMEM = "wird verbunden ...";
+    const char DE_BT_DISCONNECTED[] PROGMEM = "nicht verbunden";
+    const char DE_BT_FAILED[] PROGMEM = "nicht erreichbar, ist es eingeschaltet?";
+    const char DE_BT_BTN_CONNECT[] PROGMEM = "verbinden";
+    const char DE_BT_BTN_DISCONNECT[] PROGMEM = "trennen";
+    const char DE_BT_BTN_STOP[] PROGMEM = "abbrechen";
+    const char DE_BT_BTN_FORGET[] PROGMEM = "vergessen";
+    const char DE_BT_BTN_SEARCH[] PROGMEM = "geräte suchen";
+    const char DE_BT_HINT_SEARCH[] PROGMEM = "Neues Gerät vorher in den Kopplungsmodus bringen.";
+    const char DE_BT_HINT_CONNECTED[] PROGMEM = "Für ein anderes Gerät zuerst trennen.";
+    const char DE_BT_HINT_RUNNING_FMT[] PROGMEM = "Suche läuft, gefunden: {0:%d}";
+    const char DE_BT_HINT_NONE[] PROGMEM = "Nichts gefunden. Ist das Gerät im Kopplungsmodus?";
+    const char DE_BT_HINT_CHOOSE[] PROGMEM = "Zum Koppeln und Verbinden antippen.";
+    const char DE_BT_HINT_BUSY[] PROGMEM = "Gerade beschäftigt, bitte noch einmal versuchen.";
+    const char DE_BT_FORGET_TITLE[] PROGMEM = "Gerät vergessen";
+    const char DE_BT_FORGET_MSG[] PROGMEM = "Das Radio verbindet sich danach nicht mehr mit diesem Gerät.";
+
     // ===================================================================
     // PROGMEM-Literale (Englisch, britisch)
     // ===================================================================
@@ -305,6 +330,7 @@ namespace
     const char EN_SEC_SYSTEM[] PROGMEM = "system";
 
     const char EN_MENU_WIFI[] PROGMEM = "Wi-Fi";
+    const char EN_MENU_BLUETOOTH[] PROGMEM = "Bluetooth";
     const char EN_MENU_TIME[] PROGMEM = "Time & time server";
     const char EN_MENU_TIME_WINDOW[] PROGMEM = "Time windows";
     const char EN_MENU_WEATHER[] PROGMEM = "Weather";
@@ -582,6 +608,30 @@ namespace
     const char EN_APPEARANCE_LEVEL_NOW[] PROGMEM = "source delivers";
     const char EN_APPEARANCE_HINT[] PROGMEM = "A long press on the eye in the dial switches as well.";
     const char EN_APPEARANCE_SAVED_MSG[] PROGMEM = "Display settings saved.";
+
+    const char EN_BT_TITLE[] PROGMEM = "Bluetooth";
+    const char EN_BT_SUBTITLE[] PROGMEM = "Headphones and speakers";
+    const char EN_BT_NO_SENDER[] PROGMEM = "No Bluetooth transmitter found";
+    const char EN_BT_NO_SENDER_HINT[] PROGMEM = "The add-on module is not connected.";
+    const char EN_BT_NO_DEVICE[] PROGMEM = "No device paired yet";
+    const char EN_BT_NO_DEVICE_HINT[] PROGMEM = "Search for a device and tap it.";
+    const char EN_BT_CONNECTED[] PROGMEM = "connected";
+    const char EN_BT_CONNECTING[] PROGMEM = "connecting ...";
+    const char EN_BT_DISCONNECTED[] PROGMEM = "not connected";
+    const char EN_BT_FAILED[] PROGMEM = "not reachable, is it switched on?";
+    const char EN_BT_BTN_CONNECT[] PROGMEM = "connect";
+    const char EN_BT_BTN_DISCONNECT[] PROGMEM = "disconnect";
+    const char EN_BT_BTN_STOP[] PROGMEM = "cancel";
+    const char EN_BT_BTN_FORGET[] PROGMEM = "forget";
+    const char EN_BT_BTN_SEARCH[] PROGMEM = "find devices";
+    const char EN_BT_HINT_SEARCH[] PROGMEM = "Put a new device into pairing mode first.";
+    const char EN_BT_HINT_CONNECTED[] PROGMEM = "Disconnect first to use another device.";
+    const char EN_BT_HINT_RUNNING_FMT[] PROGMEM = "Searching, found: {0:%d}";
+    const char EN_BT_HINT_NONE[] PROGMEM = "Nothing found. Is the device in pairing mode?";
+    const char EN_BT_HINT_CHOOSE[] PROGMEM = "Tap to pair and connect.";
+    const char EN_BT_HINT_BUSY[] PROGMEM = "Busy right now, please try again.";
+    const char EN_BT_FORGET_TITLE[] PROGMEM = "Forget device";
+    const char EN_BT_FORGET_MSG[] PROGMEM = "The radio will no longer connect to this device.";
 } // namespace
 
 // ===================================================================
@@ -600,6 +650,7 @@ namespace
         {DE_SEC_SYSTEM, EN_SEC_SYSTEM},
 
         {DE_MENU_WIFI, EN_MENU_WIFI},
+        {DE_MENU_BLUETOOTH, EN_MENU_BLUETOOTH},
         {DE_MENU_TIME, EN_MENU_TIME},
         {DE_MENU_TIME_WINDOW, EN_MENU_TIME_WINDOW},
         {DE_MENU_WEATHER, EN_MENU_WEATHER},
@@ -877,6 +928,30 @@ namespace
         {DE_APPEARANCE_LEVEL_NOW, EN_APPEARANCE_LEVEL_NOW},
         {DE_APPEARANCE_HINT, EN_APPEARANCE_HINT},
         {DE_APPEARANCE_SAVED_MSG, EN_APPEARANCE_SAVED_MSG},
+
+        {DE_BT_TITLE, EN_BT_TITLE},
+        {DE_BT_SUBTITLE, EN_BT_SUBTITLE},
+        {DE_BT_NO_SENDER, EN_BT_NO_SENDER},
+        {DE_BT_NO_SENDER_HINT, EN_BT_NO_SENDER_HINT},
+        {DE_BT_NO_DEVICE, EN_BT_NO_DEVICE},
+        {DE_BT_NO_DEVICE_HINT, EN_BT_NO_DEVICE_HINT},
+        {DE_BT_CONNECTED, EN_BT_CONNECTED},
+        {DE_BT_CONNECTING, EN_BT_CONNECTING},
+        {DE_BT_DISCONNECTED, EN_BT_DISCONNECTED},
+        {DE_BT_FAILED, EN_BT_FAILED},
+        {DE_BT_BTN_CONNECT, EN_BT_BTN_CONNECT},
+        {DE_BT_BTN_DISCONNECT, EN_BT_BTN_DISCONNECT},
+        {DE_BT_BTN_STOP, EN_BT_BTN_STOP},
+        {DE_BT_BTN_FORGET, EN_BT_BTN_FORGET},
+        {DE_BT_BTN_SEARCH, EN_BT_BTN_SEARCH},
+        {DE_BT_HINT_SEARCH, EN_BT_HINT_SEARCH},
+        {DE_BT_HINT_CONNECTED, EN_BT_HINT_CONNECTED},
+        {DE_BT_HINT_RUNNING_FMT, EN_BT_HINT_RUNNING_FMT},
+        {DE_BT_HINT_NONE, EN_BT_HINT_NONE},
+        {DE_BT_HINT_CHOOSE, EN_BT_HINT_CHOOSE},
+        {DE_BT_HINT_BUSY, EN_BT_HINT_BUSY},
+        {DE_BT_FORGET_TITLE, EN_BT_FORGET_TITLE},
+        {DE_BT_FORGET_MSG, EN_BT_FORGET_MSG},
     };
 
     static_assert(sizeof(SETTINGS_TABLE) / sizeof(SETTINGS_TABLE[0]) == static_cast<size_t>(SettingsKey::SETTINGS_KEY_COUNT), "SETTINGS_TABLE / SettingsKey out of sync");

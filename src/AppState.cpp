@@ -600,7 +600,8 @@ void AppState::setCurrentRetroStation(uint8_t value)
 void AppState::setCurrentVolume(uint8_t value)
 {
     m_currentVolume = constrain(value, 0, MAX_VOLUME);
-    m_rtc.writeUint8(NVRAM_ADDR_VOLUME, m_currentVolume);
+    if (!m_bluetoothVolume)
+        m_rtc.writeUint8(NVRAM_ADDR_VOLUME, m_currentVolume);
 }
 
 /**
@@ -609,7 +610,33 @@ void AppState::setCurrentVolume(uint8_t value)
 void AppState::setVolumeBeforeMute(uint8_t value)
 {
     m_volumeBeforeMute = constrain(value, 0, MAX_VOLUME);
-    m_rtc.writeUint8(NVRAM_ADDR_VOLUME_BEFORE_MUTE, m_volumeBeforeMute);
+    if (!m_bluetoothVolume)
+        m_rtc.writeUint8(NVRAM_ADDR_VOLUME_BEFORE_MUTE, m_volumeBeforeMute);
+}
+
+/**
+ * @brief Übergibt den Lautstärkeregler einem Bluetooth-Gerät
+ */
+void AppState::beginBluetoothVolume()
+{
+    if (m_bluetoothVolume)
+        return;
+    m_speakerVolume = m_currentVolume;
+    m_speakerBeforeMute = m_volumeBeforeMute;
+    m_bluetoothVolume = true;
+}
+
+/**
+ * @brief Gibt den Lautstärkeregler stumm an die Lautsprecher zurück
+ */
+void AppState::endBluetoothVolume()
+{
+    if (!m_bluetoothVolume)
+        return;
+    m_volumeBeforeMute = m_speakerVolume > 0 ? m_speakerVolume : m_speakerBeforeMute;
+    m_currentVolume = 0;
+    m_isMuted = true;
+    m_bluetoothVolume = false;
 }
 
 /**
@@ -753,7 +780,8 @@ void AppState::setAnalogVUStyle(uint8_t value)
 void AppState::setIsMuted(bool value)
 {
     m_isMuted = value;
-    m_rtc.writeBool(NVRAM_ADDR_MUTED, m_isMuted);
+    if (!m_bluetoothVolume)
+        m_rtc.writeBool(NVRAM_ADDR_MUTED, m_isMuted);
 }
 
 /**
@@ -1592,6 +1620,8 @@ void AppState::resetAudioToDefaults(bool persist)
 {
     m_currentVolume = DEFAULT_VOLUME;
     m_volumeBeforeMute = DEFAULT_VOLUME;
+    m_speakerVolume = DEFAULT_VOLUME;
+    m_speakerBeforeMute = DEFAULT_VOLUME;
     m_currentBalance = DEFAULT_BALANCE;
     m_currentGainLowPass = DEFAULT_GAIN_LOW_PASS_DB;
     m_currentGainBandPass = DEFAULT_GAIN_BAND_PASS_DB;

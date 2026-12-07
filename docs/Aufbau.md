@@ -10,31 +10,35 @@ Diese Anleitung beschreibt die Rev.2 mit zwei Visaton BF 37. Die frühere Rev.1 
 
 ## Audio-Ausbauvarianten
 
-DAC und Verstärkermodule müssen nicht gemeinsam eingebaut werden. Wähle die Audio-Bestückung passend zur gewünschten Ausgabe:
+Lautsprecher, Line-Out und Bluetooth-Sender hängen an denselben Anschlüssen des Displayboards und sind voneinander unabhängig. Du kannst jeden Ausgang allein oder in jeder Kombination einbauen. Wähle die Audio-Bestückung passend zur gewünschten Ausgabe:
 
-| Gewünschte Ausgabe | Benötigte Audio-Module |
-| --- | --- |
-| Nur interne Lautsprecher | Zwei Adafruit MAX98357A |
-| Nur analoger Stereo-Line-Out | Ein Adafruit PCM5102 |
-| Interne Lautsprecher und analoger Stereo-Line-Out | Zwei Adafruit MAX98357A und ein Adafruit PCM5102 |
+| Lautsprecher | Line-Out | Bluetooth | Benötigte Teile | Verdrahtung |
+| :---: | :---: | :---: | --- | --- |
+| ✓ | | | Zwei Adafruit MAX98357A, zwei Lautsprecher | [Blatt 3](hardware/pläne/RetroRadio-Verdrahtungsplan-3.png) |
+| | ✓ | | Ein Adafruit PCM5102, eine Klinkenbuchse | [Blatt 4](hardware/pläne/RetroRadio-Verdrahtungsplan-4.png) |
+| | | ✓ | Ein M5Stamp Pico DIY Kit | [Blatt 5](hardware/pläne/RetroRadio-Verdrahtungsplan-5.png) |
+| ✓ | ✓ | | Zwei Adafruit MAX98357A, zwei Lautsprecher, ein Adafruit PCM5102, eine Klinkenbuchse | [Blatt 6](hardware/pläne/RetroRadio-Verdrahtungsplan-6.png) |
+| ✓ | | ✓ | Zwei Adafruit MAX98357A, zwei Lautsprecher, ein M5Stamp Pico DIY Kit | [Blatt 7](hardware/pläne/RetroRadio-Verdrahtungsplan-7.png) |
+| | ✓ | ✓ | Ein Adafruit PCM5102, eine Klinkenbuchse, ein M5Stamp Pico DIY Kit | [Blatt 8](hardware/pläne/RetroRadio-Verdrahtungsplan-8.png) |
+| ✓ | ✓ | ✓ | Zwei Adafruit MAX98357A, zwei Lautsprecher, ein Adafruit PCM5102, eine Klinkenbuchse, ein M5Stamp Pico DIY Kit | [Blatt 1](hardware/pläne/RetroRadio-Verdrahtungsplan-1.png) |
 
-Fotos, Schaltplan und die folgenden Montageschritte zeigen den Vollausbau. Führe nur die Schritte für die gewählten Audio-Zweige aus und lasse die übrigen Zweige samt ihren zugehörigen Bauteilen weg. Die [Bauteileliste](Bauteile.md#audio-ausbauvarianten) ordnet auch Lautsprecher, Abschaltung, Elkos und Ausgangsbuchse zu. Die gemeinsamen I2S-Leitungen und die Versorgung werden nur mit den tatsächlich eingebauten Audio-Modulen verbunden.
+Jedes Blatt des Verdrahtungsplans zeigt nur die Module seiner Ausbaustufe, Displayboard und RTC liegen immer an derselben Stelle. Blatt 2 mit Lötpunkten und Einzelheiten gilt für alle Ausbaustufen. Die Fotos und die folgenden Montageschritte zeigen den Aufbau mit Lautsprechern und Line-Out, den Bluetooth-Sender beschreibt eine [eigene Anleitung](Bluetooth-Sender.md). Führe nur die Schritte für die gewählten Audio-Zweige aus und lasse die übrigen Zweige samt ihren zugehörigen Bauteilen weg. Die [Bauteileliste](Bauteile.md#audio-ausbauvarianten) ordnet auch Widerstände, Elkos, Abschaltung und Kabel zu. Die gemeinsamen I2S-Leitungen und die Versorgung werden nur mit den tatsächlich eingebauten Audio-Modulen verbunden.
 
 ## Unterlagen und Reihenfolge
 
 - [Bauteileliste](Bauteile.md)
 - [Gehäuse, Druckprojekte, STEP-Dateien und Befestigung](hardware/README.md)
-- [Verdrahtungsplan als PDF zum Herunterladen](hardware/pläne/RetroRadio-Verdrahtungsplan.pdf)
+- [Verdrahtungsplan mit allen Ausbaustufen als PDF zum Herunterladen](hardware/pläne/RetroRadio-Verdrahtungsplan.pdf)
 - [Alle Aufbaufotos mit anklickbaren Vorschaubildern](Fotogalerie.md)
 - [Erstinstallation unter Windows, Linux und macOS](RetroRadio-Ersteinrichtung.md)
 
 Installiere die Firmware zunächst auf dem Displayboard ohne angeschlossene Audio-Baugruppen. Dafür gelten die Buchsen und Schalterstellungen der Erstinstallationsanleitung. Prüfe danach die einzelnen Verbindungen bei ausgeschalteter Versorgung und ergänze Audio, RTC und Gehäuse. Zum normalen Betrieb steht der UART-Umschalter auf UART2, weil die betreffenden Anschlüsse für I2S verwendet werden.
 
-| Gesamtverdrahtung | Einzelheiten |
+| Vollausbau, Blatt 1 | Einzelheiten, Blatt 2 |
 | --- | --- |
-| [![Gesamtplan](hardware/pläne/RetroRadio-Verdrahtungsplan-1.png)](hardware/pläne/RetroRadio-Verdrahtungsplan-1.png) | [![Detailplan](hardware/pläne/RetroRadio-Verdrahtungsplan-2.png)](hardware/pläne/RetroRadio-Verdrahtungsplan-2.png) |
+| [![Vollausbau](hardware/pläne/RetroRadio-Verdrahtungsplan-1.png)](hardware/pläne/RetroRadio-Verdrahtungsplan-1.png) | [![Detailplan](hardware/pläne/RetroRadio-Verdrahtungsplan-2.png)](hardware/pläne/RetroRadio-Verdrahtungsplan-2.png) |
 
-Die Zeichnung ist funktional und nicht maßstäblich. Maßgeblich sind die Signalnamen, der konkrete Platinenaufdruck und die Anschlussbelegung der verwendeten Bauteile.
+Die übrigen Ausbaustufen zeigen die Blätter 3 bis 8, sie sind in der Tabelle der [Audio-Ausbauvarianten](#audio-ausbauvarianten) verlinkt. Die Zeichnung ist funktional und nicht maßstäblich. Maßgeblich sind die Signalnamen, der konkrete Platinenaufdruck und die Anschlussbelegung der verwendeten Bauteile.
 
 ## Display und Befestigungsbolzen
 
@@ -64,7 +68,7 @@ Klebe die Lautsprechereinsätze mit UV-Resin in das Gehäuse und härte die Kleb
 
 ## Baugruppen auf der Grundplatte
 
-Im gezeigten Vollausbau sitzen auf der Grundplatte ein PCM5102-DAC, zwei MAX98357A-Verstärker und die RTC. Die kleinen selbstschneidenden Schrauben heißen im verwendeten Sortiment **M2*5**, sie sind keine metrischen M2-Maschinenschrauben. Die übrigen Schrauben sind M2,5 und M3. Wähle ihre Länge passend zur verfügbaren Einschraubtiefe. Die vollständigen Sortimentsbezeichnungen und Druckdateien stehen in der [Hardwareübersicht](hardware/README.md).
+Im gezeigten Aufbau sitzen auf der Grundplatte ein PCM5102-DAC, zwei MAX98357A-Verstärker und die RTC. Die kleinen selbstschneidenden Schrauben heißen im verwendeten Sortiment **M2*5**, sie sind keine metrischen M2-Maschinenschrauben. Die übrigen Schrauben sind M2,5 und M3. Wähle ihre Länge passend zur verfügbaren Einschraubtiefe. Die vollständigen Sortimentsbezeichnungen und Druckdateien stehen in der [Hardwareübersicht](hardware/README.md).
 
 [![Bestückte Grundplatte](bilder/aufbau/20260923_120917-klein.jpg)](bilder/aufbau/20260923_120917.jpg)
 
@@ -163,7 +167,7 @@ Am Adafruit-PCM5102 wird **Lout über 1 kΩ an Tip**, **Rout über 1 kΩ an Ring
 | --- | --- |
 | [![Line-Out-Buchse](bilder/aufbau/20261007_200803-klein.jpg)](bilder/aufbau/20261007_200803.jpg) | [![Line-Out-Verdrahtung](bilder/aufbau/20261007_202331-klein.jpg)](bilder/aufbau/20261007_202331.jpg) |
 
-Der Line-Out kann einen externen Verstärker oder einen externen Bluetooth-Sender versorgen. Eine integrierte Bluetooth-Audioübertragung gehört nicht zur beschriebenen Firmware.
+Der Line-Out kann einen externen Verstärker oder einen externen Bluetooth-Sender versorgen. Für Kopfhörer und Lautsprecher über Bluetooth gibt es außerdem den [Bluetooth-Sender](Bluetooth-Sender.md), ein Zusatzmodul am I2S-Ausgang und am I2C-Bus, das am Radio bedient wird.
 
 ### Alternatives PCM5102A-Modul
 
@@ -206,7 +210,7 @@ Die Grafik zeigt die Signalzuordnung, keine räumliche Platinenansicht. Die [bea
 
 Die Klinkenbuchse auf dem Modul liefert bereits den analogen Stereo-Line-Out. Bei Nutzung dieser Buchse entfallen die externe Klinkenbuchse und die beiden zusätzlichen 1-kΩ-Widerstände aus dem Adafruit-Aufbau. Der Ausgang ist für einen externen Verstärker oder aktive Lautsprecher bestimmt. Passive Lautsprecher werden dort nicht direkt angeschlossen.
 
-**Befestigung und Gehäuse:** Die vorhandene Grundplatte sowie die Druck- und CAD-Dateien sind auf die Adafruit-Module ausgelegt. Auch die beiden Gesamtverdrahtungspläne zeigen den Adafruit-Aufbau. Befestigungspunkte und gegebenenfalls der Zugang zur Modul-Klinkenbuchse müssen für die alternative Platine angepasst werden. Eine passende Druck- oder CAD-Variante liegt noch nicht bei. Hinweise zum Bearbeiten der STEP-Dateien stehen in der [Hardwareübersicht](hardware/README.md#cad-dateien-anpassen).
+**Befestigung und Gehäuse:** Die vorhandene Grundplatte sowie die Druck- und CAD-Dateien sind auf die Adafruit-Module ausgelegt. Auch die Verdrahtungspläne zeigen den Adafruit-Aufbau. Befestigungspunkte und gegebenenfalls der Zugang zur Modul-Klinkenbuchse müssen für die alternative Platine angepasst werden. Eine passende Druck- oder CAD-Variante liegt noch nicht bei. Hinweise zum Bearbeiten der STEP-Dateien stehen in der [Hardwareübersicht](hardware/README.md#cad-dateien-anpassen).
 
 Quellen: [MakerGuides mit Modulschaltbild und Brückenfotos](https://www.makerguides.com/de/playing-audio-with-esp32-and-pcm5102-de/) und [TI-Datenblatt PCM5102A, Pin-Funktionen und Dreileitungsbetrieb](https://www.ti.com/lit/ds/symlink/pcm5102a.pdf).
 

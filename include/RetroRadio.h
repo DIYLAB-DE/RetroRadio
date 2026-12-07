@@ -16,6 +16,7 @@
 #include "Button.h"         // Button Member Array
 #include "DS1307_RTC.h"     // RTC Pointer (Methoden werden aufgerufen!)
 #include "Gfx.h"            // Sprite-Pointer
+#include "KnobGlide.h"      // Weiche Bewegung des Lautstärkereglers
 #include "MessageBox.h"     // unique_ptr<MessageBox>
 #include "PresetManager.h"  // unique_ptr<PresetManager>
 #include "SleepTimer.h"     // unique_ptr<SleepTimer>
@@ -350,7 +351,8 @@ private:
     bool m_muteTriggered = false;                           ///< Flag: Mute wurde bereits getriggert (verhindert Mehrfach-Trigger)
     float m_totalDegrees = 0.0f;                            ///< Gesamtdrehung des Reglers
     float m_lastAngle = 0.0f;                               ///< Letzter Winkel des Reglers
-    uint8_t m_prevVol = 0;                                  ///< Vorherige Lautstärke
+    uint8_t m_prevVol = 0;                                  ///< Zuletzt gezeichnete Lautstärke
+    KnobGlide m_knobGlide;                                  ///< Führt die Markierung weich nach, wenn sich die Lautstärke ohne Finger ändert
 
     // Equalizer-Regler
     AudioSliderTouch m_trackTouch;       ///< Haltegeste für Balance und Klangregler
@@ -553,6 +555,13 @@ private:
      * Zeigt einen kreisförmigen Lautstärke-Regler mit Touch-Steuerung. Unterstützt auch Mute-Funktion bei Touch in der Mitte.
      */
     void drawKnob(bool init, uint8_t vol = 0, bool skipCallbacks = false);
+
+    /**
+     * @brief Zeichnet nur das Bild des Lautstärkereglers, ohne Beschriftung und ohne Callbacks
+     * @param vol Angezeigte Lautstärke, die Markierung folgt m_totalDegrees
+     */
+    void renderKnob(uint8_t vol);
+    void followVolume(); ///< Führt den Regler einer Lautstärke nach, die sich ohne Finger geändert hat
 
     /**
      * @brief Zeichnet die Equalizer-Regler

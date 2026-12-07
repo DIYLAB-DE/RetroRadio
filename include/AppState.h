@@ -83,6 +83,9 @@ private:
     uint8_t m_currentRetroStation = 0; ///< Aktuelle Station (0-69)
     uint8_t m_currentVolume = DEFAULT_VOLUME;    ///< Lautstärke (0-100)
     uint8_t m_volumeBeforeMute = DEFAULT_VOLUME; ///< Lautstärke vor Mute (0-100)
+    bool m_bluetoothVolume = false;              ///< Lautstärke und Stumm gelten gerade für ein Bluetooth-Gerät und werden nicht gespeichert
+    uint8_t m_speakerVolume = DEFAULT_VOLUME;    ///< Lautstärke der Lautsprecher, solange Bluetooth spielt
+    uint8_t m_speakerBeforeMute = DEFAULT_VOLUME; ///< Zugehörige Lautstärke vor Mute
     int8_t m_currentBalance = DEFAULT_BALANCE;       ///< Balance (-16 bis +16)
     int8_t m_currentGainLowPass = DEFAULT_GAIN_LOW_PASS_DB;   ///< Tiefen (-12 bis +12 dB)
     int8_t m_currentGainBandPass = DEFAULT_GAIN_BAND_PASS_DB; ///< Mitten (-12 bis +12 dB)
@@ -325,6 +328,20 @@ public:
 
     uint8_t getVolumeBeforeMute() const { return m_volumeBeforeMute; }
     void setVolumeBeforeMute(uint8_t value);
+
+    /**
+     * @brief Merkt sich die Lautstärke der Lautsprecher und übergibt den Regler einem Bluetooth-Gerät.
+     *
+     * Bis endBluetoothVolume() gelten Lautstärke, Wiederherstellwert und Stumm für das Gerät. Im RTC-NVRAM bleiben die Werte der Lautsprecher stehen.
+     */
+    void beginBluetoothVolume();
+
+    /**
+     * @brief Gibt den Regler an die Lautsprecher zurück, stumm geschaltet und ohne das zu speichern.
+     *
+     * Nach dem Trennen wird es dadurch nie unerwartet laut. Das Aufheben der Stummschaltung stellt die frühere Lautstärke wieder her.
+     */
+    void endBluetoothVolume();
 
     int8_t getCurrentBalance() const { return m_currentBalance; }
     void setCurrentBalance(int8_t value);

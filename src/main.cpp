@@ -1,6 +1,7 @@
 #include "main.h"
 
 #include <CH422G_Wire.h>       // Treiber für CH422G I/O-Expander
+#include <esp_log.h>           // Protokollstufe des I2C-Treibers
 #include <ESPAsyncWebServer.h> // Asynchroner Webserver für HTTP- und WebSocket-Kommunikation
 #include <Preferences.h>       // NVS-Preferences für persistente Speicherung von Einstellungen
 #include <WiFi.h>              // WLAN-Funktionalität für ESP32-S3
@@ -10,12 +11,14 @@
 #include <nvs_flash.h>         // NVS-Flash für persistente Speicherung (z.B. WLAN-Zugangsdaten)
 #include <stdint.h>            // Standard-Integer-Typen
 #include <time.h>              // Zeitfunktionen für RTC und NTP
+#include <atomic>              // Zähler der Tonblöcke zwischen Audio-Task und Hauptschleife
 
 #include "FtpService.h"     // FTP-Server für SD-Karten-Zugriff
 #include "HttpService.h"    // HTTP
 #include "AppState.h"       // Persistierungen
 #include "SystemStats.h"    // Systemstatistiken
 #include "Audio.h"          // Audio-Steuerung und -Wiedergabe
+#include "BtSender.h"       // Externer Bluetooth-Sender am I2C-Bus
 #include "DS1307_RTC.h"     // Echtzeituhr (RTC) DS1307
 #include "Gfx.h"            // Grafikfunktionen und Displayinitialisierung
 #include "Keyboard.h"       // modales Keyboard
@@ -51,6 +54,7 @@ CH422G_Wire expander;
 
 DS1307_RTC rtc;
 Audio audio;
+BtSender g_btSender;
 static MainScreen *mainScreen = nullptr;
 
 // RTC
@@ -80,6 +84,9 @@ namespace
     constexpr const char *CH422G_SCAN_TEXT = "0x20..0x27, 0x30..0x3F"; ///< Kompakte Anzeige der CH422G-Adressblöcke
     constexpr uint16_t I2C_WIRE_TIMEOUT_MS = 8;      ///< Kurzer Timeout gegen langes Blockieren bei Busproblemen
     constexpr uint8_t I2C_TOUCH_READY_DELAY_MS = 20; ///< Wartezeit nach Touch-Reset vor dem Startscan
+    constexpr uint32_t I2C_CLOCK_HZ = 100000;        ///< Bustakt, die DS1307 verträgt laut Datenblatt höchstens 100 kHz
+    constexpr uint8_t EXPANDER_START_ATTEMPTS = 5;   ///< Versuche, den IO-Expander beim Start einzurichten
+    constexpr uint32_t EXPANDER_RETRY_DELAY_MS = 50; ///< Pause vor jedem weiteren Versuch
     /**
      * @brief Begrenzt einen Klangwert auf den Bereich der AudioLib.
      */
@@ -220,6 +227,284 @@ namespace
 
 }
 
+namespace
+{
+    /**
+     * @brief Befreit den I2C-Bus, bevor ihn ein Treiber übernimmt.
+     *
+     * Startet das Radio mitten in einem Lesezugriff neu, hält der angesprochene Teilnehmer SDA auf Low und wartet auf weitere Takte. Bis zu zwei Bytes Takt und eine Stoppbedingung beenden seine Übertragung.
+     */
+    void releaseI2cBus()
+    {
+        constexpr int MAX_PULSES = 18;        ///< Zwei Bytes samt Bestätigung
+        constexpr uint32_t HALF_PERIOD_US = 5; ///< Halbe Taktperiode bei 100 kHz
+        constexpr gpio_num_t SDA_PIN = i2cPins::I2C_MASTER_SDA_IO;
+        constexpr gpio_num_t SCL_PIN = i2cPins::I2C_MASTER_SCL_IO;
+
+        for (const gpio_num_t pin : {SDA_PIN, SCL_PIN})
+        {
+            gpio_set_level(pin, 1);
+            gpio_set_direction(pin, GPIO_MODE_INPUT_OUTPUT_OD);
+            gpio_set_pull_mode(pin, GPIO_PULLUP_ONLY);
+        }
+        delayMicroseconds(HALF_PERIOD_US);
+        if (gpio_get_level(SDA_PIN))
+            return;
+
+        for (int pulse = 0; pulse < MAX_PULSES && !gpio_get_level(SDA_PIN); ++pulse)
+        {
+            gpio_set_level(SCL_PIN, 0);
+            delayMicroseconds(HALF_PERIOD_US);
+            gpio_set_level(SCL_PIN, 1);
+            delayMicroseconds(HALF_PERIOD_US);
+        }
+        gpio_set_level(SCL_PIN, 0);
+        delayMicroseconds(HALF_PERIOD_US);
+        gpio_set_level(SDA_PIN, 0);
+        delayMicroseconds(HALF_PERIOD_US);
+        gpio_set_level(SCL_PIN, 1);
+        delayMicroseconds(HALF_PERIOD_US);
+        gpio_set_level(SDA_PIN, 1);
+        delayMicroseconds(HALF_PERIOD_US);
+    }
+
+    /**
+     * @brief Befreit den I2C-Bus und startet den Treiber mit Takt und Timeout des Radios.
+     */
+    void startI2cBus()
+    {
+        releaseI2cBus();
+        Wire.begin(i2cPins::I2C_MASTER_SDA_IO, i2cPins::I2C_MASTER_SCL_IO);
+        Wire.setClock(I2C_CLOCK_HZ);
+        Wire.setTimeOut(I2C_WIRE_TIMEOUT_MS);
+    }
+
+    /**
+     * @brief Richtet den IO-Expander ein und gibt SD-Kartenleser, Touch und LCD frei.
+     * @return false, sobald ein Schreibzugriff am Bus scheitert
+     */
+    bool setupExpander()
+    {
+        return expander.begin() && expander.setAllIOOutput() && expander.digitalWrite(expanderPins::SD_CS, LOW) && expander.digitalWrite(expanderPins::TP_RST, HIGH) && expander.digitalWrite(expanderPins::LCD_RST, HIGH);
+    }
+
+    /**
+     * @brief Meldet den Touch erneut an, falls es beim Start nicht geklappt hat.
+     *
+     * Der Treiber gibt nach sechs Versuchen auf und fragt den Touch dann nie mehr ab.
+     */
+    void ensureTouch()
+    {
+        constexpr uint32_t RETRY_INTERVAL_MS = 1000; ///< Abstand der Versuche
+        static bool ready = false;
+        static bool reported = false;
+        static uint32_t lastTryMs = 0;
+        const uint32_t now = millis();
+        if (ready || now - lastTryMs < RETRY_INTERVAL_MS)
+            return;
+        lastTryMs = now;
+
+        auto *touch = tft.touch();
+        ready = touch && touch->init();
+        if (!ready && !reported)
+        {
+            reported = true;
+            LOG_WARNING("Touch antwortet nicht, neuer Versuch jede Sekunde");
+        }
+        else if (ready && reported)
+        {
+            // Beim Anmelden setzt der Treiber den gemeinsamen Bus neu auf.
+            Wire.setClock(100000);
+            LOG_SUCCESS("Touch wieder angemeldet");
+        }
+    }
+
+    /**
+     * @brief Buszugriff auf den Bluetooth-Sender über Wire.
+     */
+    class WireBtPort final : public BtBusPort
+    {
+    public:
+        bool read(uint8_t *data, size_t size) override
+        {
+            if (Wire.requestFrom(btlink::I2C_ADDRESS, static_cast<uint8_t>(size)) != size)
+                return false;
+            for (size_t i = 0; i < size; ++i)
+                data[i] = static_cast<uint8_t>(Wire.read());
+            return true;
+        }
+
+        bool write(const uint8_t *data, size_t size) override
+        {
+            Wire.beginTransmission(btlink::I2C_ADDRESS);
+            Wire.write(data, size);
+            return Wire.endTransmission() == 0;
+        }
+    };
+
+    WireBtPort g_btPort;
+
+    constexpr uint8_t BT_DIGITAL_VOLUME = 100;  ///< Digitaler Pegel bei verbundenem Bluetooth-Gerät, laut und leise macht dann das Gerät
+    constexpr uint32_t BT_GLIDE_STEP_MS = 25;   ///< Abstand der Reglerstufen, wenn das Gerät seine Lautstärke ändert
+
+    bool g_btOutput = false;      ///< Der Ton gehört einem Bluetooth-Gerät, die Lautsprecher sind aus
+    bool g_btMuted = false;       ///< Stummschaltung am Ende der letzten Verbindung, gilt für die nächste
+    bool g_btVolumeKnown = false; ///< Das Gerät hat seine Lautstärke in dieser Verbindung gemeldet
+    uint32_t g_btReports = 0;     ///< Zuletzt übernommene Lautstärkemeldung
+    volatile int g_btTarget = -1; ///< Stellung, zu der der Regler gleitet, -1 ohne. Eine Bedienung beendet das Gleiten auch aus dem Webserver
+    uint32_t g_btStepMs = 0;      ///< Zeitpunkt der letzten Stufe
+
+    std::atomic<uint32_t> g_audioBlocks{0}; ///< Von audio-lite ausgegebene Tonblöcke seit dem Start, zählt der Audio-Task
+    uint32_t g_btStartBlocks = 0;           ///< g_audioBlocks beim Beginn der laufenden Wiedergabe
+    bool g_btRunning = false;               ///< Wiedergabe beim letzten Aufruf von serviceBluetooth()
+
+    /**
+     * @brief Setzt den digitalen Pegel passend zum Regler und zum Ausgang.
+     */
+    void applyDigitalVolume()
+    {
+        const uint8_t volume = APP_STATE.getCurrentVolume();
+        audio.setVolume(g_btOutput && volume > 0 ? BT_DIGITAL_VOLUME : volume, 1);
+    }
+
+    /**
+     * @brief Macht eine Lautstärke wirksam, die nicht von einer Bedienung am Gerät kommt.
+     */
+    void publishVolume()
+    {
+        applyDigitalVolume();
+        applyAudioTone(APP_STATE.getEqFreqLow(), APP_STATE.getEqFreqPeak(), APP_STATE.getEqFreqHigh(), APP_STATE.getLoudness());
+        sendRadioSSEEvent();
+    }
+
+    /**
+     * @brief Wechselt den Ton zwischen Lautsprechern und Bluetooth-Gerät.
+     */
+    void switchBluetoothOutput(bool bluetooth)
+    {
+        if (bluetooth)
+        {
+            g_btOutput = true;
+            applySpeakerOutput(false);
+            APP_STATE.beginBluetoothVolume();
+            APP_STATE.setIsMuted(g_btMuted);
+            g_btVolumeKnown = false;
+            g_btTarget = -1;
+        }
+        else
+        {
+            g_btMuted = APP_STATE.getIsMuted();
+            APP_STATE.endBluetoothVolume();
+            g_btOutput = false;
+            // Erst der digitale Pegel, dann die Verstärker, sonst wären sie einen Moment mit vollem Pegel zu hören.
+            publishVolume();
+            applySpeakerOutput(APP_STATE.getSpeakersEnabled());
+        }
+        LOG_INFO_F("Ton an %s, Lautstärke %u, stumm %d", bluetooth ? "Bluetooth" : "Lautsprecher", APP_STATE.getCurrentVolume(), APP_STATE.getIsMuted());
+    }
+
+    /**
+     * @brief Übernimmt die Lautstärke des Bluetooth-Geräts in den Regler.
+     *
+     * Die erste Meldung einer Verbindung gilt sofort. Bei jeder weiteren gleitet der Regler stufenweise nach, weil eine Taste am Gerät um mehrere Stufen springt.
+     */
+    void followBluetoothVolume(uint32_t now)
+    {
+        const btproto::LinkView &link = g_btSender.status().link;
+        if (link.deviceVolume >= 0 && (!g_btVolumeKnown || link.volumeReports != g_btReports))
+        {
+            const uint8_t knob = btproto::toKnob(static_cast<uint8_t>(link.deviceVolume));
+            g_btReports = link.volumeReports;
+            if (APP_STATE.getIsMuted())
+            {
+                // Stumm bleibt stumm, die neue Lautstärke gilt nach dem Aufheben.
+                if (knob > 0)
+                    APP_STATE.setVolumeBeforeMute(knob);
+                if (!g_btVolumeKnown)
+                {
+                    APP_STATE.setCurrentVolume(0);
+                    publishVolume();
+                }
+            }
+            else if (!g_btVolumeKnown)
+            {
+                APP_STATE.setCurrentVolume(knob);
+                publishVolume();
+            }
+            else
+                g_btTarget = knob;
+            g_btVolumeKnown = true;
+        }
+
+        const int target = g_btTarget;
+        if (target < 0 || now - g_btStepMs < BT_GLIDE_STEP_MS)
+            return;
+        g_btStepMs = now;
+        const int volume = APP_STATE.getCurrentVolume();
+        if (volume != target)
+            APP_STATE.setCurrentVolume(static_cast<uint8_t>(volume < target ? volume + 1 : volume - 1));
+        // Aus der Stille heraus gilt der digitale Pegel schon ab der ersten Stufe.
+        if (volume == 0)
+            applyDigitalVolume();
+        if (APP_STATE.getCurrentVolume() == target)
+        {
+            g_btTarget = -1;
+            publishVolume();
+        }
+    }
+
+    /**
+     * @brief Bedient den Bluetooth-Sender, wechselt den Ausgang und hält Lautstärke, Stumm und Abtastrate abgeglichen.
+     *
+     * Die Abtastrate geht immer an den Sender, auch ohne Wiedergabe, weil I2S dann mit der zuletzt eingestellten Rate weitertaktet. Nach dem Beginn einer Wiedergabe bleibt der Ton stumm, bis audio-lite den ersten Tonblock ausgibt. Bis dahin taktet I2S noch mit der Rate des vorigen Stroms oder dem Startwert. Läuft in der Hauptschleife, weil dort auch der Touch auf demselben Bus arbeitet.
+     */
+    void serviceBluetooth()
+    {
+        const uint32_t now = millis();
+        const bool displayOn = APP_STATE.isDisplayOn();
+        const bool running = displayOn && audio.isRunning();
+        if (running && !g_btRunning)
+            g_btStartBlocks = g_audioBlocks.load(std::memory_order_relaxed);
+        g_btRunning = running;
+        const bool playing = running && g_audioBlocks.load(std::memory_order_relaxed) != g_btStartBlocks;
+        g_btSender.setRate(audio.getSampleRate());
+        g_btSender.setMuted(!playing || !g_btOutput || !g_btVolumeKnown || APP_STATE.getIsMuted());
+        g_btSender.setRelaxed(!displayOn);
+        g_btSender.service(now);
+
+        if (g_btSender.isConnected() != g_btOutput)
+            switchBluetoothOutput(!g_btOutput);
+        if (g_btOutput)
+            followBluetoothVolume(now);
+
+        static uint32_t lastVersion = 0;
+        static bool lastPresent = false;
+        static btproto::LinkState lastState = btproto::LinkState::UNKNOWN;
+        const BtSender::Status &status = g_btSender.status();
+        if (status.version == lastVersion)
+            return;
+        lastVersion = status.version;
+        if (status.present != lastPresent)
+        {
+            lastPresent = status.present;
+            LOG_INFO_F("Bluetooth-Sender %s %s", status.present ? "gefunden, Stand" : "fehlt", status.firmware);
+        }
+        if (status.link.state != lastState)
+        {
+            lastState = status.link.state;
+            LOG_INFO_F("Bluetooth-Zustand %d, Gerät %s", static_cast<int>(lastState), status.link.device.name);
+        }
+    }
+}
+
+/**
+ * @brief Zählt jeden Tonblock, den audio-lite ausgibt. Im Audio-Task, ohne Warten, Log und Allokation.
+ */
+void audio_output_process_i2s(int32_t *, int16_t, uint32_t)
+{
+    g_audioBlocks.fetch_add(1, std::memory_order_relaxed);
+}
+
 /**
  * @brief Setzt den globalen SDPlayer-Zeiger.
  */
@@ -299,7 +584,7 @@ void handleStationPressed(uint16_t staIdx)
 void applyAudioControls()
 {
     audio.setBalance(APP_STATE.getCurrentBalance());
-    audio.setVolume(APP_STATE.getCurrentVolume(), 1);
+    applyDigitalVolume();
     applyEqFrequencies(APP_STATE.getEqFreqLow(), APP_STATE.getEqFreqPeak(), APP_STATE.getEqFreqHigh());
 }
 
@@ -314,7 +599,14 @@ void handleVolumeChanged(uint8_t volume)
     if (volume > 0 && APP_STATE.getIsMuted())
         APP_STATE.setIsMuted(false);
 
-    audio.setVolume(volume, 1);
+    applyDigitalVolume();
+    if (g_btOutput)
+    {
+        g_btTarget = -1;
+        // Stumm schaltet der Sender selbst, das Gerät behält dabei seine Lautstärke.
+        if (!APP_STATE.getIsMuted())
+            g_btSender.setVolume(volume);
+    }
     applyAudioTone(APP_STATE.getEqFreqLow(), APP_STATE.getEqFreqPeak(), APP_STATE.getEqFreqHigh(), APP_STATE.getLoudness());
 
     // SSE-Event an Web-Clients senden
@@ -447,8 +739,10 @@ void applyStereoWidth(uint8_t width)
  */
 void applySpeakerOutput(bool enabled)
 {
-    gpio_set_level(speakerPins::RS485_CONTROL, enabled ? 1 : 0);
-    LOG_INFO_F("Lautsprecher: %s", enabled ? "an" : "aus");
+    // Solange ein Bluetooth-Gerät spielt, bleiben die Lautsprecher aus, auch wenn die Einstellung geändert wird.
+    const bool active = enabled && !g_btOutput;
+    gpio_set_level(speakerPins::RS485_CONTROL, active ? 1 : 0);
+    LOG_INFO_F("Lautsprecher: %s", active ? "an" : "aus");
 }
 
 // ===================================================================
@@ -572,31 +866,38 @@ void setup()
     Logger::init(false, true, 512);
 
     // I2C-Bus starten
-    Wire.begin(i2cPins::I2C_MASTER_SDA_IO, i2cPins::I2C_MASTER_SCL_IO);
-    Wire.setClock(100000); // 100 kHz für DS1307 RTC mehr kann sie nicht laut Datenblatt
-    Wire.setTimeOut(I2C_WIRE_TIMEOUT_MS);
+    startI2cBus();
 
     // Kurz warten, damit die Stromversorgung stabil ist, bevor der IO-Expander initialisiert wird.
     delay(10);
 
-    // CH422G IO-Expander initialisieren
-    expander.begin();
-    expander.setAllIOOutput();
-
-    // IO-Expander -> SD-Kartenleser
-    expander.digitalWrite(expanderPins::SD_CS, LOW);
-
-    // IO-Expander -> LCD/Touch
-    expander.digitalWrite(expanderPins::TP_RST, HIGH);
-    expander.digitalWrite(expanderPins::LCD_RST, HIGH);
+    // CH422G IO-Expander initialisieren. Bleibt er unkonfiguriert, sind Hintergrundbeleuchtung, LCD und Touch aus.
+    bool expanderReady = setupExpander();
+    for (uint8_t attempt = 2; attempt <= EXPANDER_START_ATTEMPTS && !expanderReady; ++attempt)
+    {
+        LOG_WARNING_F("IO-Expander nicht ansprechbar, Versuch %u von %u", static_cast<unsigned>(attempt), static_cast<unsigned>(EXPANDER_START_ATTEMPTS));
+        delay(EXPANDER_RETRY_DELAY_MS);
+        Wire.end();
+        startI2cBus();
+        expanderReady = setupExpander();
+    }
+    if (!expanderReady)
+        LOG_ERROR("IO-Expander nicht eingerichtet, Display und Touch bleiben aus");
     delay(I2C_TOUCH_READY_DELAY_MS);
     scanStartupI2cBus(Wire);
 
     // Display-Hintergrundbeleuchtung einschalten
     setBacklight(true);
 
-    // USB_SEL auf LOW -> USB-Funktion aktiv
-    expander.digitalWrite(expanderPins::USB_SEL, LOW);
+    // USB_SEL auf LOW -> USB-Funktion aktiv. Jeder Schreibzugriff auf die IO-Pins überträgt alle gemerkten Pegel, ein wiederholter Zugriff schaltet also auch die Hintergrundbeleuchtung nach.
+    bool ioWritten = expander.digitalWrite(expanderPins::USB_SEL, LOW);
+    for (uint8_t attempt = 2; attempt <= EXPANDER_START_ATTEMPTS && !ioWritten; ++attempt)
+    {
+        delay(EXPANDER_RETRY_DELAY_MS);
+        ioWritten = expander.writeIO(expander.getCachedIO());
+    }
+    if (!ioWritten)
+        LOG_ERROR("IO-Expander: Hintergrundbeleuchtung und USB-Auswahl nicht geschrieben");
 
     // SD-Karte initialisieren. Ohne Argumente taktet SD.begin() den Bus mit 4 MHz, das sind
     // rund 400 KB/s. Ein Nachfuellen des Audio-Puffers ueber die vollen 64 KB blockiert die
@@ -691,6 +992,10 @@ void setup()
     // AudioManager initialisieren und Callback registrieren
     g_audioManager.init(audio);
 
+    // Ohne Sender antwortet bei jeder Suche niemand. Der I2C-Treiber würde das jedes Mal als Fehler ausgeben und dabei die Hauptschleife anhalten.
+    esp_log_level_set("i2c.master", ESP_LOG_NONE);
+    g_btSender.begin(g_btPort, millis());
+
     // WLAN starten
     wifiManager.begin();
 
@@ -780,6 +1085,9 @@ void loop()
             auroraprobe::recordSection(auroraprobe::LoopSection::Audio, micros() - probeAudioStart);
         }
     }
+
+    ensureTouch();
+    serviceBluetooth();
 
     // Status aktualisieren (WLAN/DST etc.)
     uint32_t probeSectionStart = micros();

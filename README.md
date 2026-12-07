@@ -10,13 +10,13 @@ RetroRadio läuft auf dem Waveshare ESP32-S3-Touch-LCD-7 mit 800 x 480 Pixeln. D
 
 > **Display beim Kauf prüfen:** Benötigt wird das [Waveshare ESP32-S3-Touch-LCD-7](https://docs.waveshare.com/ESP32-S3-Touch-LCD-7) mit **800 x 480 Pixeln** und **SKU 27078**. Das ähnlich aussehende [ESP32-S3-Touch-LCD-7B](https://docs.waveshare.com/ESP32-S3-Touch-LCD-7B) mit **1024 x 600 Pixeln** ist für RetroRadio **nicht geeignet**. Achte auf die Modellbezeichnung ohne das abschließende **B**.
 
-Der aktuelle Änderungsumfang steht unter [Änderungen](docs/Änderungen.md). Die Audiobibliothek [audio-lite v0.2.0](https://github.com/DIYLAB-DE/audio-lite/tree/v0.2.0) wird beim Build automatisch bezogen. Dafür wird Git auch bei einem als ZIP heruntergeladenen Projekt benötigt.
+Der aktuelle Änderungsumfang steht unter [Änderungen](docs/Änderungen.md). Die Audiobibliothek [audio-lite v0.3.0](https://github.com/DIYLAB-DE/audio-lite/tree/v0.3.0) wird beim Build automatisch bezogen. Dafür wird Git auch bei einem als ZIP heruntergeladenen Projekt benötigt.
 
 ## Dokumentation
 
 | Thema | Anleitung |
 | --- | --- |
-| Nachbauen | [Bauteile](docs/Bauteile.md), [Aufbau](docs/Aufbau.md), [Fotogalerie](docs/Fotogalerie.md) |
+| Nachbauen | [Bauteile](docs/Bauteile.md), [Aufbau](docs/Aufbau.md), [Bluetooth-Sender](docs/Bluetooth-Sender.md), [Fotogalerie](docs/Fotogalerie.md) |
 | Drucken und bearbeiten | [3MF-Projekte und STEP-Dateien](docs/hardware/README.md) |
 | Installieren | [Web-Flasher im Browser](https://diylab-de.github.io/RetroRadio/), [Windows, Linux und macOS mit VS Code/PlatformIO](docs/RetroRadio-Ersteinrichtung.md), [PDF herunterladen](docs/RetroRadio-Ersteinrichtung.pdf) |
 | Benutzen | [Gerätebedienung](docs/Bedienung.md), [Radio und SD-Player](docs/Radio-und-Musik.md), [Weboberfläche](docs/Weboberfläche.md) |
@@ -81,7 +81,7 @@ Das gesamte Bild kann kurz seitlich zucken, unter anderem im Webradio sowie bei 
 
 ## Hardware
 
-Der gezeigte Vollausbau verwendet:
+Der gezeigte Aufbau verwendet:
 
 - Ein Waveshare ESP32-S3-Touch-LCD-7, SKU 27078, mit 800 x 480 Pixeln, 8 oder 16 MB Flash und 8 MB PSRAM.
 - Zwei Adafruit-MAX98357A-Verstärkermodule mit zwei Visaton BF 37 / 4 Ohm.
@@ -90,14 +90,15 @@ Der gezeigte Vollausbau verwendet:
 - Eine Schaltung zum Abschalten der beiden Lautsprecher.
 - Ein Gehäuse, Lautsprechereinsätze und Baugruppenträger aus dem 3D-Drucker.
 - Eine MicroSD-Karte für die Musikwiedergabe von der Karte.
+- Optional einen [Bluetooth-Sender](docs/Bluetooth-Sender.md) mit M5Stamp Pico für Kopfhörer und Lautsprecher.
 
-**Die Audio-Baugruppen kannst Du nach Bedarf bestücken:** Für die internen Lautsprecher genügen die beiden Verstärkermodule. Für einen ausschließlich analogen Stereo-Line-Out genügt das DAC-Modul. Für beide Ausgänge werden DAC und beide Verstärkermodule eingebaut. Die zugehörigen Bauteile und Verdrahtung stehen bei den [Audio-Ausbauvarianten](docs/Aufbau.md#audio-ausbauvarianten).
+**Die Audio-Baugruppen kannst Du nach Bedarf bestücken:** Lautsprecher, Line-Out und Bluetooth-Sender lassen sich einzeln oder in jeder Kombination einbauen. Für die internen Lautsprecher genügen die beiden Verstärkermodule, für den analogen Stereo-Line-Out das DAC-Modul und für Bluetooth der M5Stamp Pico. Die sieben Ausbaustufen mit ihren Bauteilen und je einem eigenen Verdrahtungsblatt stehen bei den [Audio-Ausbauvarianten](docs/Aufbau.md#audio-ausbauvarianten).
 
 Die Nachbauanleitung beschreibt die Aufbauversion Rev.2. Die frühere Rev.1 verwendet andere Lautsprecher und wird als Vorgängervariante gezeigt. Von vorn sehen beide Versionen gleich aus. Die Aufbauversion ist unabhängig davon, ob das Displayboard 8 oder 16 MB Flash besitzt.
 
 Meine Geräte laufen am Schreibtisch bei moderater Lautstärke an den USB-Buchsen der Rechner. Als separates Netzteil empfehle ich das offizielle Raspberry-Pi-USB-C-Netzteil mit 5,1 V / 3,0 A, erhältlich in Schwarz oder Weiß.
 
-Die Verdrahtung ist als [Gesamtübersicht](docs/hardware/pläne/RetroRadio-Verdrahtungsplan-1.png) und [Detailseite](docs/hardware/pläne/RetroRadio-Verdrahtungsplan-2.png) dargestellt. Beide Seiten stehen zusammen als [Verdrahtungsplan im PDF-Format zum Herunterladen](docs/hardware/pläne/RetroRadio-Verdrahtungsplan.pdf) bereit.
+Der Verdrahtungsplan zeigt auf Blatt 1 den [Vollausbau](docs/hardware/pläne/RetroRadio-Verdrahtungsplan-1.png) mit allen drei Ausgängen und auf Blatt 2 die [Lötpunkte und Einzelheiten](docs/hardware/pläne/RetroRadio-Verdrahtungsplan-2.png). Die Blätter 3 bis 8 zeigen die übrigen Ausbaustufen. Alle acht Blätter stehen zusammen als [Verdrahtungsplan im PDF-Format zum Herunterladen](docs/hardware/pläne/RetroRadio-Verdrahtungsplan.pdf) bereit.
 
 ## Nachbau und Inbetriebnahme
 

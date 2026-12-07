@@ -2,7 +2,7 @@
 
 [RetroRadio](../README.md) > [Dokumentation](../README.md#dokumentation) > Bauteile für Rev.2
 
-Die Stückzahlen beziehen sich auf den Vollausbau mit zwei Visaton BF 37 und analogem Stereo-Line-Out. Die [Aufbauanleitung](Aufbau.md) zeigt die Verbindung der Baugruppen, die [Fotogalerie](Fotogalerie.md) hilft bei der Zuordnung.
+Die Stückzahlen beziehen sich auf den Aufbau mit zwei Visaton BF 37 und analogem Stereo-Line-Out, der Bluetooth-Sender ist optional. Die [Aufbauanleitung](Aufbau.md) zeigt die Verbindung der Baugruppen, die [Fotogalerie](Fotogalerie.md) hilft bei der Zuordnung.
 
 ## Displayboard
 
@@ -19,13 +19,17 @@ Die PCB-Revision erkennst Du am Versionsaufdruck direkt auf der Displayplatine:
 
 ## Audio-Ausbauvarianten
 
-| Gewünschte Ausgabe | Benötigte Audio-Module |
-| --- | --- |
-| Nur interne Lautsprecher | Zwei Adafruit MAX98357A |
-| Nur analoger Stereo-Line-Out | Ein Adafruit PCM5102 |
-| Interne Lautsprecher und analoger Stereo-Line-Out | Zwei Adafruit MAX98357A und ein Adafruit PCM5102 |
+| Lautsprecher | Line-Out | Bluetooth | Benötigte Teile | Verdrahtung |
+| :---: | :---: | :---: | --- | --- |
+| ✓ | | | Zwei Adafruit MAX98357A, zwei Lautsprecher | [Blatt 3](hardware/pläne/RetroRadio-Verdrahtungsplan-3.png) |
+| | ✓ | | Ein Adafruit PCM5102, eine Klinkenbuchse | [Blatt 4](hardware/pläne/RetroRadio-Verdrahtungsplan-4.png) |
+| | | ✓ | Ein M5Stamp Pico DIY Kit | [Blatt 5](hardware/pläne/RetroRadio-Verdrahtungsplan-5.png) |
+| ✓ | ✓ | | Zwei Adafruit MAX98357A, zwei Lautsprecher, ein Adafruit PCM5102, eine Klinkenbuchse | [Blatt 6](hardware/pläne/RetroRadio-Verdrahtungsplan-6.png) |
+| ✓ | | ✓ | Zwei Adafruit MAX98357A, zwei Lautsprecher, ein M5Stamp Pico DIY Kit | [Blatt 7](hardware/pläne/RetroRadio-Verdrahtungsplan-7.png) |
+| | ✓ | ✓ | Ein Adafruit PCM5102, eine Klinkenbuchse, ein M5Stamp Pico DIY Kit | [Blatt 8](hardware/pläne/RetroRadio-Verdrahtungsplan-8.png) |
+| ✓ | ✓ | ✓ | Zwei Adafruit MAX98357A, zwei Lautsprecher, ein Adafruit PCM5102, eine Klinkenbuchse, ein M5Stamp Pico DIY Kit | [Blatt 1](hardware/pläne/RetroRadio-Verdrahtungsplan-1.png) |
 
-Zu den Lautsprecherzweigen gehören außerdem die Lautsprecher, die Widerstände für die Kanalwahl, die Versorgungselkos und die Lautsprecherabschaltung mit den beiden FETs und dem 47-kΩ-Widerstand. Zum Line-Out mit dem Adafruit-DAC gehören die Klinkenbuchse und die beiden 1-kΩ-Widerstände. Die Bauteile der nicht benötigten Audio-Zweige entfallen. Die [Aufbauanleitung](Aufbau.md#audio-ausbauvarianten) beschreibt die Auswahl und Verdrahtung.
+Zu den Lautsprecherzweigen gehören außerdem die Widerstände für die Kanalwahl, die Versorgungselkos und die Lautsprecherabschaltung mit den beiden FETs und dem 47-kΩ-Widerstand. Zum Line-Out mit dem Adafruit-DAC gehören die beiden 1-kΩ-Widerstände. Zum Bluetooth-Sender gehören eine Buchsenleiste 1 x 4, Kabel mit Dupont-Buchsen und ein Grove-Kabel ohne die Ader für VCC, die Anleitung zum [Bluetooth-Sender](Bluetooth-Sender.md) beschreibt sie. Die Bauteile der nicht benötigten Audio-Zweige entfallen. Die [Aufbauanleitung](Aufbau.md#audio-ausbauvarianten) beschreibt die Auswahl und Verdrahtung.
 
 Die [alternative PCM5102A-Modulbauform](Aufbau.md#alternatives-pcm5102a-modul) mit eigener Klinkenbuchse ist separat beschrieben und noch nicht am RetroRadio erprobt. Bei Nutzung ihrer Modulbuchse entfallen die externe Klinkenbuchse und die beiden zusätzlichen 1-kΩ-Widerstände der folgenden Adafruit-Stückliste. Die mechanische Befestigung ist anzupassen.
 
@@ -50,6 +54,7 @@ Die [alternative PCM5102A-Modulbauform](Aufbau.md#alternatives-pcm5102a-modul) m
 | 1 | [UGREEN USB-C-Winkeladapter, 90 Grad](https://www.amazon.de/dp/B0FNCT8NS7) | Im gezeigten Gehäuseaufbau zur Anschlussführung verwendet |
 | 1 | USB-Datenkabel | Programmierung und Einrichtung |
 | optional | MicroSD-Karte | Musik für den SD-Player |
+| optional | [M5Stamp Pico DIY Kit](https://docs.m5stack.com/en/core/stamp_pico_diy_kit), K051-B, mit Programmieradapter | [Bluetooth-Sender](Bluetooth-Sender.md) für Kopfhörer und Lautsprecher |
 | 1 | Geeignete USB-C-Stromversorgung | Empfehlung: offizielles Raspberry-Pi-Netzteil, 5,1 V / 3,0 A |
 
 Empfohlen wird das offizielle Raspberry-Pi-USB-C-Netzteil mit 5,1 V / 3,0 A in [Schwarz](https://www.berrybase.de/offizielles-raspberry-pi-usb-c-netzteil-5-1v-3-0a-eu-schwarz) oder Weiß. Bei moderater Lautstärke lassen sich die Geräte auch an Rechner-USB-Buchsen betreiben.

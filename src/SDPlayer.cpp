@@ -2318,6 +2318,8 @@ void SdPlayer::draw()
             handleCassetteTouch();
             handleButtons();
             handlePlayerButtons();
+
+            followVolume();
             drawKnob(false);
             drawTracks(false);
             handlePlaylistTouch(m_touchX, m_touchY, m_touched);
@@ -2977,26 +2979,99 @@ void SdPlayer::calcMarkerPos(float angleDeg, int center, int radiusOffset, int &
     outY = center + sinf(rad) * (center - radiusOffset);
 }
 
-/**
- * @brief Zeichnet den Lautstärkeregler
- */
-void SdPlayer::drawKnob(bool init, uint8_t vol, bool skipCallbacks)
+namespace
 {
-    int markerX = 0, markerY = 0;
-    vol = constrain(vol, 0, 100);
+    constexpr int KNOB_X = 0;      ///< Linke Kante des Lautstärkereglers
+    constexpr int KNOB_Y = 373;    ///< Obere Kante des Lautstärkereglers
+    constexpr int KNOB_SIZE = 107; ///< Kantenlänge des Lautstärkereglers
+}
 
-    constexpr int x = 0;
-    constexpr int y = 373;
-    constexpr int wh = 107;
-    constexpr int mid = wh / 2;
-    constexpr int minTouchDistance = 20;
-    constexpr int padding = 20;
+/**
+ * @brief Zeichnet das Bild des Lautstärkereglers aus m_totalDegrees und vol
+ */
+void SdPlayer::renderKnob(uint8_t vol)
+{
+    if (!m_sprKnob)
+        return;
+
+    constexpr int mid = KNOB_SIZE / 2;
     constexpr int markerRadiusOffset = 20;
     constexpr int markerCircleRadius = 13;
     constexpr int markerCircleThickness = 3;
     constexpr uint16_t colorActive = 0x867d;
     constexpr uint16_t colorTrack = 0x39E8;
     constexpr uint16_t colorMarker = 0x5370;
+
+    int markerX = 0, markerY = 0;
+    calcMarkerPos(m_totalDegrees, mid, markerRadiusOffset, markerX, markerY);
+
+    m_sprKnob->clear(TFT_BLACK);
+    m_sprKnob->drawSmoothGauge(mid, mid, mid - 1, 3.0f, 0, 360, 0, 100, vol, colorActive, colorTrack, true, TFT_BLACK);
+    m_sprKnob->drawSmoothCircle(markerX, markerY, markerCircleRadius, markerCircleThickness, colorMarker, TFT_BLACK);
+
+    if (vol > 0)
+    {
+        char volStr[5];
+        stringutils::safeFormat(volStr, "%d", vol);
+
+        // Der Versatz hängt nur an der Stellenzahl und der Breite der ersten Ziffer, nicht an der Breite der ganzen Zahl. Dadurch steht sie still, statt bei jedem Wechsel um einen halben Bildpunkt zu springen, wie es eine echte Zentrierung täte.
+        char firstDigit[2] = {volStr[0], '\0'};
+        const int32_t volTextW = m_sprKnob->textWidth(firstDigit);
+        const int xOffset = (vol < 10) ? (volTextW / 2) : (vol < 100) ? volTextW
+                                                                      : (2 * volTextW);
+        m_sprKnob->drawString(volStr, mid - xOffset, mid - 15);
+    }
+    else
+    {
+        m_sprKnob->pushImage(mid - 14, mid - 14, 28, 28,
+                             IconShapes::cached(IconId::Mute, ICON_MUTE_COLOR, ICON_MUTE_BACKGROUND));
+    }
+
+    m_sprKnob->pushSprite(KNOB_X, KNOB_Y);
+}
+
+/**
+ * @brief Lässt den Regler einer Lautstärke folgen, die sich ohne Finger geändert hat (Web-Fernsteuerung, Tasten am Bluetooth-Gerät)
+ *
+ * Der Ton ist dann schon eingestellt. Gezeichnet wird nur das Reglerbild, und nur solange sich Zahl oder Markierung bewegen.
+ */
+void SdPlayer::followVolume()
+{
+    if (m_knobTouchState != KnobTouchState::IDLE)
+    {
+        m_knobGlide.stop();
+        return;
+    }
+
+    bool redraw = false;
+    const uint8_t volume = APP_STATE.getIsMuted() ? 0 : APP_STATE.getCurrentVolume();
+    if (volume != m_prevVol)
+    {
+        m_knobGlide.change(m_prevVol, volume, !APP_STATE.getIsMuted());
+        m_prevVol = volume;
+        if (!m_knobGlide.active())
+            m_totalDegrees = volume * KnobGlide::DEGREES_PER_STEP;
+        redraw = true;
+    }
+    if (m_knobGlide.advance(m_totalDegrees, m_prevVol, millis()))
+        redraw = true;
+    if (redraw)
+        renderKnob(m_prevVol);
+}
+
+/**
+ * @brief Zeichnet den Lautstärkeregler
+ */
+void SdPlayer::drawKnob(bool init, uint8_t vol, bool skipCallbacks)
+{
+    vol = constrain(vol, 0, 100);
+
+    constexpr int x = KNOB_X;
+    constexpr int y = KNOB_Y;
+    constexpr int wh = KNOB_SIZE;
+    constexpr int mid = wh / 2;
+    constexpr int minTouchDistance = 20;
+    constexpr int padding = 20;
     constexpr uint16_t colorText = TFT_LIGHTGREY;
     constexpr uint16_t colorTextBg = TFT_BLACK;
     constexpr uint16_t colorTextVal = TFT_DARKGREY;
@@ -3006,7 +3081,9 @@ void SdPlayer::drawKnob(bool init, uint8_t vol, bool skipCallbacks)
     {
         m_knobTouchState = KnobTouchState::IDLE;
         m_muteTriggered = false;
+        m_knobGlide.stop();
         m_totalDegrees = vol * 36.0f;
+        m_prevVol = vol;
 
         if (!m_tft->safeCreateSprite(m_sprKnobText, wh, 13))
         {
@@ -3032,31 +3109,7 @@ void SdPlayer::drawKnob(bool init, uint8_t vol, bool skipCallbacks)
         // Ohne zweite Farbe bleibt der Zeichenhintergrund durchsichtig. Mit ihr malt drawString die ganze Zeichenzelle aus, und die ist höher als die Ziffern selbst; sie löschte dadurch ein Stück des Markierungskreises.
         m_sprKnob->loadFont(LeagueGothicCond34);
         m_sprKnob->setTextColor(colorTextVal);
-        m_sprKnob->clear(TFT_BLACK);
-        m_sprKnob->drawSmoothGauge(mid, mid, mid - 1, 3.0f, 0, 360, 0, 100, vol, colorActive, colorTrack, true, TFT_BLACK);
-
-        calcMarkerPos(m_totalDegrees, mid, markerRadiusOffset, markerX, markerY);
-        m_sprKnob->drawSmoothCircle(markerX, markerY, markerCircleRadius, markerCircleThickness, colorMarker, TFT_BLACK);
-
-        if (vol > 0)
-        {
-            char volStr[5];
-            stringutils::safeFormat(volStr, "%d", vol);
-
-            // Der Versatz hängt nur an der Stellenzahl und der Breite der ersten Ziffer, nicht an der Breite der ganzen Zahl. Dadurch steht sie still, statt bei jedem Wechsel um einen halben Bildpunkt zu springen, wie es eine echte Zentrierung täte.
-            char firstDigit[2] = {volStr[0], '\0'};
-            int32_t volTextW = m_sprKnob->textWidth(firstDigit);
-            int xOffset = (vol < 10) ? (volTextW / 2) : (vol < 100) ? volTextW
-                                                                    : (2 * volTextW);
-            m_sprKnob->drawString(volStr, mid - xOffset, mid - 15);
-        }
-        else
-        {
-            m_sprKnob->pushImage(mid - 14, mid - 14, 28, 28,
-                                    IconShapes::cached(IconId::Mute, ICON_MUTE_COLOR, ICON_MUTE_BACKGROUND));
-        }
-
-        m_sprKnob->pushSprite(x, y);
+        renderKnob(vol);
 
         if (!skipCallbacks && m_callbacks.onVolumeChanged != nullptr)
             m_callbacks.onVolumeChanged(vol);
@@ -3126,8 +3179,6 @@ void SdPlayer::drawKnob(bool init, uint8_t vol, bool skipCallbacks)
         // Rotations-Logik (nur wenn im Rotations-Modus)
         if (m_knobTouchState == KnobTouchState::ROTATING)
         {
-            calcMarkerPos(m_totalDegrees, mid, markerRadiusOffset, markerX, markerY);
-
             float rad = atan2f(deltaY, deltaX);
             float currentAngle = rad * 57.29578f;
 
@@ -3140,29 +3191,7 @@ void SdPlayer::drawKnob(bool init, uint8_t vol, bool skipCallbacks)
 
             uint8_t newVol = roundf(m_totalDegrees / 36.0f);
 
-            m_sprKnob->clear(TFT_BLACK);
-            m_sprKnob->drawSmoothGauge(mid, mid, mid - 1, 3.0f, 0, 360, 0, 100, newVol, colorActive, colorTrack, true, TFT_BLACK);
-
-            calcMarkerPos(m_totalDegrees, mid, markerRadiusOffset, markerX, markerY);
-            m_sprKnob->drawSmoothCircle(markerX, markerY, markerCircleRadius, markerCircleThickness, colorMarker, TFT_BLACK);
-
-            if (newVol > 0)
-            {
-                char newVolStr[5];
-                stringutils::safeFormat(newVolStr, "%d", newVol);
-                char firstDigit[2] = {newVolStr[0], '\0'};
-                int32_t newVolTextW = m_sprKnob->textWidth(firstDigit);
-                int xOffset = (newVol < 10) ? (newVolTextW / 2) : (newVol < 100) ? newVolTextW
-                                                                                 : (2 * newVolTextW);
-                m_sprKnob->drawString(newVolStr, mid - xOffset, mid - 15);
-            }
-            else
-            {
-                m_sprKnob->pushImage(mid - 14, mid - 14, 28, 28,
-                                    IconShapes::cached(IconId::Mute, ICON_MUTE_COLOR, ICON_MUTE_BACKGROUND));
-            }
-
-            m_sprKnob->pushSprite(x, y);
+            renderKnob(newVol);
 
             if (newVol != m_prevVol)
             {
@@ -4129,7 +4158,7 @@ void SdPlayer::handleButtons()
             {
                 FileExplorerConfig config;
                 config.title = reinterpret_cast<PGM_P>(STR(SDPlayerKey::FILEEXPLORER_TITLE));
-                config.setExtensions({".mp3", ".aac", ".flac", ".m4a", ".ogg"});
+                config.setExtensions({".mp3", ".aac", ".flac", ".m4a", ".ogg", ".wav"});
 
                 m_explorer->setBounds((m_tft->width() - 550) / 2, (m_tft->height() - 350) / 2, 550, 350);
 

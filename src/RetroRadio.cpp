@@ -406,20 +406,9 @@ void RetroRadio::draw()
         m_wasTouching = false;
     }
 
-    // Lautstärke-Regler: Externe Änderungen erkennen (z.B. Web-Fernsteuerung)
-    const uint8_t currentVol = APP_STATE.getCurrentVolume();
-    const uint8_t displayVol = APP_STATE.getIsMuted() ? 0 : currentVol;
-    const int expectedKnobVol = constrain((int)(m_totalDegrees / 36.0f), 0, 100);
-
-    if (m_knobTouchState == KnobTouchState::IDLE && expectedKnobVol != displayVol)
-    {
-        // Externe Änderung -> Knob neu zeichnen ohne Callbacks (Audio ist bereits gesetzt)
-        drawKnob(true, displayVol, true);
-    }
-    else
-    {
-        drawKnob(false, currentVol);
-    }
+    // Lautstärke-Regler: erst Änderungen von außen, dann die Berührung
+    followVolume();
+    drawKnob(false, APP_STATE.getCurrentVolume());
 
     // Equalizer-Regler: Externe Änderungen erkennen
     const int8_t curBal = APP_STATE.getCurrentBalance();
@@ -1500,11 +1489,81 @@ void RetroRadio::calcMarkerPos(float angleDeg, int center, int radiusOffset, int
 }
 
 /**
+ * @brief Zeichnet das Bild des Lautstärkereglers aus m_totalDegrees und vol
+ */
+void RetroRadio::renderKnob(uint8_t vol)
+{
+    if (!m_sprRetroKnob)
+        return;
+
+    constexpr int wh = RRLayout::Knob::SIZE;
+    constexpr int mid = wh / 2;
+    constexpr int markerRadiusOffset = 20;
+    constexpr int markerCircleRadius = 13;
+    constexpr int markerCircleThickness = 3;
+
+    int markerX = 0, markerY = 0;
+    calcMarkerPos(m_totalDegrees, mid, markerRadiusOffset, markerX, markerY);
+
+    m_sprRetroKnob->clear(TFT_BLACK);
+    m_sprRetroKnob->drawSmoothGauge(mid, mid, mid - 1, 3.0f, 0, 360, 0, 100, vol, RRColors::KNOB_ACTIVE, RRColors::BORDER, true, TFT_BLACK);
+    m_sprRetroKnob->drawSmoothCircle(markerX, markerY, markerCircleRadius, markerCircleThickness, RRColors::ACCENT, TFT_BLACK);
+
+    if (vol > 0)
+    {
+        char volStr[5];
+        stringutils::safeFormat(volStr, "%d", vol);
+
+        // Der Versatz hängt nur an der Stellenzahl und der Breite der ersten Ziffer, nicht an der Breite der ganzen Zahl. Dadurch steht sie still, statt bei jedem Wechsel um einen halben Bildpunkt zu springen, wie es eine echte Zentrierung täte.
+        char firstDigit[2] = {volStr[0], '\0'};
+        const int32_t volTextW = m_sprRetroKnob->textWidth(firstDigit);
+        const int xOffset = (vol < 10) ? (volTextW / 2) : (vol < 100) ? volTextW
+                                                                      : (2 * volTextW);
+        m_sprRetroKnob->drawString(volStr, mid - xOffset, mid - 15);
+    }
+    else
+    {
+        m_sprRetroKnob->pushImage(mid - 14, mid - 14, 28, 28,
+                                  IconShapes::cached(IconId::Mute, ICON_MUTE_COLOR, ICON_MUTE_BACKGROUND));
+    }
+
+    m_sprRetroKnob->pushSprite(RRLayout::Knob::X, RRLayout::Knob::Y);
+}
+
+/**
+ * @brief Lässt den Regler einer Lautstärke folgen, die sich ohne Finger geändert hat (Web-Fernsteuerung, Tasten am Bluetooth-Gerät)
+ *
+ * Der Ton ist dann schon eingestellt. Gezeichnet wird nur das Reglerbild, und nur solange sich Zahl oder Markierung bewegen.
+ */
+void RetroRadio::followVolume()
+{
+    if (m_knobTouchState != KnobTouchState::IDLE)
+    {
+        m_knobGlide.stop();
+        return;
+    }
+
+    bool redraw = false;
+    const uint8_t volume = APP_STATE.getIsMuted() ? 0 : APP_STATE.getCurrentVolume();
+    if (volume != m_prevVol)
+    {
+        m_knobGlide.change(m_prevVol, volume, !APP_STATE.getIsMuted());
+        m_prevVol = volume;
+        if (!m_knobGlide.active())
+            m_totalDegrees = volume * KnobGlide::DEGREES_PER_STEP;
+        redraw = true;
+    }
+    if (m_knobGlide.advance(m_totalDegrees, m_prevVol, millis()))
+        redraw = true;
+    if (redraw)
+        renderKnob(m_prevVol);
+}
+
+/**
  * @brief Lautstärkeregler Control mit integrierter Mute-Funktion
  */
 void RetroRadio::drawKnob(bool init, uint8_t vol, bool skipCallbacks)
 {
-    int markerX = 0, markerY = 0;
     vol = constrain(vol, 0, 100);
 
     // Layout aus Namespace
@@ -1518,15 +1577,7 @@ void RetroRadio::drawKnob(bool init, uint8_t vol, bool skipCallbacks)
     constexpr int padding = 20;
     constexpr int muteAreaRadius = 16;
 
-    // Marker-Parameter
-    constexpr int markerRadiusOffset = 20;
-    constexpr int markerCircleRadius = 13;
-    constexpr int markerCircleThickness = 3;
-
-    // Farben aus Namespace
-    constexpr uint16_t colorActive = RRColors::KNOB_ACTIVE;
-    constexpr uint16_t colorTrack = RRColors::BORDER;
-    constexpr uint16_t colorMarker = RRColors::ACCENT;
+    // Farben
     constexpr uint16_t colorText = TFT_LIGHTGREY;
     constexpr uint16_t colorTextBg = TFT_BLACK;
     constexpr uint16_t colorTextVal = TFT_DARKGREY;
@@ -1536,6 +1587,7 @@ void RetroRadio::drawKnob(bool init, uint8_t vol, bool skipCallbacks)
     {
         m_knobTouchState = KnobTouchState::IDLE;
         m_muteTriggered = false;
+        m_knobGlide.stop();
         m_totalDegrees = vol * 36.0f;
         m_prevVol = vol; // Rotations-Vergleichswert mitziehen, sonst prüft der erste Dreh-Tick gegen einen veralteten Wert
 
@@ -1564,33 +1616,7 @@ void RetroRadio::drawKnob(bool init, uint8_t vol, bool skipCallbacks)
             m_sprRetroKnob->setTextColor(colorTextVal);
         }
 
-        // Ab hier: Sprite existiert, Inhalt neu zeichnen
-        m_sprRetroKnob->clear(TFT_BLACK);
-
-        m_sprRetroKnob->drawSmoothGauge(mid, mid, mid - 1, 3.0f, 0, 360, 0, 100, vol, colorActive, colorTrack, true, TFT_BLACK);
-
-        calcMarkerPos(m_totalDegrees, mid, markerRadiusOffset, markerX, markerY);
-        m_sprRetroKnob->drawSmoothCircle(markerX, markerY, markerCircleRadius, markerCircleThickness, colorMarker, TFT_BLACK);
-
-        if (vol > 0)
-        {
-            char volStr[5];
-            stringutils::safeFormat(volStr, "%d", vol);
-
-            // Der Versatz hängt nur an der Stellenzahl und der Breite der ersten Ziffer, nicht an der Breite der ganzen Zahl. Dadurch steht sie still, statt bei jedem Wechsel um einen halben Bildpunkt zu springen, wie es eine echte Zentrierung täte.
-            char firstDigit[2] = {volStr[0], '\0'};
-            int32_t volTextW = m_sprRetroKnob->textWidth(firstDigit);
-            int xOffset = (vol < 10) ? (volTextW / 2) : (vol < 100) ? volTextW
-                                                                    : (2 * volTextW);
-            m_sprRetroKnob->drawString(volStr, mid - xOffset, mid - 15);
-        }
-        else
-        {
-            m_sprRetroKnob->pushImage(mid - 14, mid - 14, 28, 28,
-                                    IconShapes::cached(IconId::Mute, ICON_MUTE_COLOR, ICON_MUTE_BACKGROUND));
-        }
-
-        m_sprRetroKnob->pushSprite(x, y);
+        renderKnob(vol);
 
         if (!skipCallbacks && m_callbacks.onVolumeChanged)
             m_callbacks.onVolumeChanged(vol);
@@ -1645,8 +1671,6 @@ void RetroRadio::drawKnob(bool init, uint8_t vol, bool skipCallbacks)
             if (APP_STATE.getIsMuted())
                 return;
 
-            calcMarkerPos(m_totalDegrees, mid, markerRadiusOffset, markerX, markerY);
-
             float rad = atan2f(deltaY, deltaX);
             float currentAngle = rad * 57.29578f;
             float deltaAngle = fmod(currentAngle - m_lastAngle + 540.0f, 360.0f) - 180.0f;
@@ -1666,28 +1690,7 @@ void RetroRadio::drawKnob(bool init, uint8_t vol, bool skipCallbacks)
                 // Wert in AppState persistieren
                 APP_STATE.setCurrentVolume(newVol);
 
-                calcMarkerPos(m_totalDegrees, mid, markerRadiusOffset, markerX, markerY);
-
-                m_sprRetroKnob->clear(TFT_BLACK);
-                m_sprRetroKnob->drawSmoothGauge(mid, mid, mid - 1, 3.0f, 0, 360, 0, 100, newVol, colorActive, colorTrack, true, TFT_BLACK);
-                m_sprRetroKnob->drawSmoothCircle(markerX, markerY, markerCircleRadius, markerCircleThickness, colorMarker, TFT_BLACK);
-
-                if (newVol > 0)
-                {
-                    char volStr[5];
-                    stringutils::safeFormat(volStr, "%d", newVol);
-                    char firstDigit[2] = {volStr[0], '\0'};
-                    int32_t volTextW = m_sprRetroKnob->textWidth(firstDigit);
-                    int xOffset = (newVol < 10) ? (volTextW / 2) : (newVol < 100) ? volTextW
-                                                                                  : (2 * volTextW);
-                    m_sprRetroKnob->drawString(volStr, mid - xOffset, mid - 15);
-                }
-                else
-                {
-                    m_sprRetroKnob->pushImage(mid - 14, mid - 14, 28, 28,
-                                            IconShapes::cached(IconId::Mute, ICON_MUTE_COLOR, ICON_MUTE_BACKGROUND));
-                }
-                m_sprRetroKnob->pushSprite(x, y);
+                renderKnob(newVol);
 
                 if (m_callbacks.onVolumeChanged)
                     m_callbacks.onVolumeChanged(newVol);

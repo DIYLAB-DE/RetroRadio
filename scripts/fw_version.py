@@ -4,8 +4,8 @@
 # FW_DATE:    <TT>.<MM>.<JJJJ>
 
 Import("env")
-fw_version = "v26.12.2"
-fw_date = "02.12.2026"
+fw_version = "v26.12.7"
+fw_date = "07.12.2026"
 
 env.Append(CPPDEFINES=[
     ("FW_VERSION", env.StringifyMacro(fw_version)),

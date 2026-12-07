@@ -108,6 +108,7 @@ Links den Einstellbereich auswählen, rechts dessen Felder bearbeiten. Längere 
 | Bereich | Bedienung | Beispiel |
 | --- | --- | --- |
 | WLAN | Profile einzeln aktivieren, Netze suchen, Passwort eingeben, Verbindung testen und Netzwerknamen ändern. | [![WLAN](bilder/bedienung/einstellungen-wlan-klein.png)](bilder/bedienung/einstellungen-wlan.png) |
+| Bluetooth | Kopfhörer oder Lautsprecher suchen, koppeln, verbinden, trennen und vergessen. Nur mit angeschlossenem [Bluetooth-Sender](Bluetooth-Sender.md#koppeln-und-verbinden). | [![Bluetooth](bilder/bedienung/einstellungen-bluetooth-klein.png)](bilder/bedienung/einstellungen-bluetooth.png) |
 | Zeit & Zeitserver | Zeitzone, Zeitserver und Synchronisation einstellen, bei Bedarf Uhrzeit manuell setzen und die Gangart des Sekundenzeigers wählen. | [![Zeit](bilder/bedienung/einstellungen-zeit-klein.png)](bilder/bedienung/einstellungen-zeit.png) |
 | Zeitfenster | Betriebszeiten des Displays über die angebotene Wochenübersicht festlegen. | [![Zeitfenster](bilder/bedienung/einstellungen-zeitfenster-klein.png)](bilder/bedienung/einstellungen-zeitfenster.png) |
 | Wetter | Deutsche Postleitzahl eingeben, Ort und Koordinaten werden ermittelt. | [![Wetter einstellen](bilder/bedienung/einstellungen-wetter-klein.png)](bilder/bedienung/einstellungen-wetter.png) |

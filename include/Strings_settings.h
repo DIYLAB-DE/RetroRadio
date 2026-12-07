@@ -23,6 +23,7 @@ enum class SettingsKey : uint16_t
     // Menü-Einträge
     // ===================================================================
     SETTINGS_MENU_WIFI,     ///< "WLAN" / "Wi-Fi"
+    SETTINGS_MENU_BLUETOOTH, ///< "Bluetooth" / "Bluetooth"
     SETTINGS_MENU_TIME,     ///< "Zeit & Zeitserver" / "Time & time server"
     SETTINGS_MENU_TIME_WINDOW, ///< "Zeitfenster" / "Time windows"
     SETTINGS_MENU_WEATHER,  ///< "Wetter" / "Weather"
@@ -354,6 +355,33 @@ enum class SettingsKey : uint16_t
     SETTINGS_APPEARANCE_LEVEL_NOW,   ///< "Sender liefert" / "source delivers"
     SETTINGS_APPEARANCE_HINT,        ///< "Ein langer Druck auf das Auge schaltet ebenfalls um." / "A long press on the eye switches as well."
     SETTINGS_APPEARANCE_SAVED_MSG,   ///< "Anzeige gespeichert." / "Display settings saved."
+
+    // ===================================================================
+    // Bluetooth-Panel
+    // ===================================================================
+    SETTINGS_BT_TITLE, ///< "Bluetooth" / "Bluetooth"
+    SETTINGS_BT_SUBTITLE, ///< "Kopfhörer und Lautsprecher" / "Headphones and speakers"
+    SETTINGS_BT_NO_SENDER, ///< "Kein Bluetooth-Sender gefunden" / "No Bluetooth transmitter found"
+    SETTINGS_BT_NO_SENDER_HINT, ///< "Das Zusatzmodul ist nicht angeschlossen." / "The add-on module is not connected."
+    SETTINGS_BT_NO_DEVICE, ///< "Noch kein Gerät gekoppelt" / "No device paired yet"
+    SETTINGS_BT_NO_DEVICE_HINT, ///< "Suche ein Gerät und tippe es an." / "Search for a device and tap it."
+    SETTINGS_BT_CONNECTED, ///< "verbunden" / "connected"
+    SETTINGS_BT_CONNECTING, ///< "wird verbunden ..." / "connecting ..."
+    SETTINGS_BT_DISCONNECTED, ///< "nicht verbunden" / "not connected"
+    SETTINGS_BT_FAILED, ///< "nicht erreichbar, ist es eingeschaltet?" / "not reachable, is it switched on?"
+    SETTINGS_BT_BTN_CONNECT, ///< "verbinden" / "connect"
+    SETTINGS_BT_BTN_DISCONNECT, ///< "trennen" / "disconnect"
+    SETTINGS_BT_BTN_STOP, ///< "abbrechen" / "cancel"
+    SETTINGS_BT_BTN_FORGET, ///< "vergessen" / "forget"
+    SETTINGS_BT_BTN_SEARCH, ///< "geräte suchen" / "find devices"
+    SETTINGS_BT_HINT_SEARCH, ///< "Neues Gerät vorher in den Kopplungsmodus bringen." / "Put a new device into pairing mode first."
+    SETTINGS_BT_HINT_CONNECTED, ///< "Für ein anderes Gerät zuerst trennen." / "Disconnect first to use another device."
+    SETTINGS_BT_HINT_RUNNING_FMT, ///< "Suche läuft, gefunden: {0:%d}" / "Searching, found: {0:%d}"
+    SETTINGS_BT_HINT_NONE, ///< "Nichts gefunden. Ist das Gerät im Kopplungsmodus?" / "Nothing found. Is the device in pairing mode?"
+    SETTINGS_BT_HINT_CHOOSE, ///< "Zum Koppeln und Verbinden antippen." / "Tap to pair and connect."
+    SETTINGS_BT_HINT_BUSY, ///< "Gerade beschäftigt, bitte noch einmal versuchen." / "Busy right now, please try again."
+    SETTINGS_BT_FORGET_TITLE, ///< "Gerät vergessen" / "Forget device"
+    SETTINGS_BT_FORGET_MSG, ///< "Das Radio verbindet sich danach nicht mehr mit diesem Gerät." / "The radio will no longer connect to this device."
 
     SETTINGS_KEY_COUNT ///< Endmarker für Sanity-Checks
 };

@@ -15,6 +15,7 @@
 #include <ctime>
 
 #include "AppState.h"
+#include "BtSender.h"
 #include "Clocks.h"
 #include "DS1307_RTC.h"
 #include "HttpService.h"
@@ -54,7 +55,13 @@ namespace
     constexpr int MENU_W = 170;                    ///< Breite der Menüliste
     constexpr int MENU_SPRITE_H = SCREEN_H;        ///< Höhe des Menü-Sprites (volle Displayhöhe)
     constexpr int SECTION_ROW_H = 28;              ///< Zeilenhöhe einer Sektionsüberschrift
-    constexpr int ITEM_ROW_H = 36;                 ///< Zeilenhöhe eines Panel-Eintrags; drei Sektionsköpfe und elf Einträge müssen zusammen in MENU_SPRITE_H passen
+    constexpr int ITEM_ROW_H = 33;                 ///< Zeilenhöhe eines Panel-Eintrags
+    constexpr int MENU_SECTION_COUNT = 3;          ///< Anzahl der Sektionsüberschriften
+    constexpr int MENU_ITEM_COUNT = 12;            ///< Anzahl der Panel-Einträge
+
+    // Die Liste lässt sich nicht verschieben, alle Zeilen müssen auf den Bildschirm passen.
+    static_assert(MENU_SECTION_COUNT * SECTION_ROW_H + MENU_ITEM_COUNT * ITEM_ROW_H <= MENU_SPRITE_H, "Die Menüliste ist höher als der Bildschirm");
+
     constexpr int ITEM_ACCENT_W = 4;               ///< Breite des Kategorie-Farbstreifens
     constexpr int ITEM_TEXT_X = ITEM_ACCENT_W + 6; ///< Texteinzug nach dem Akzent-Balken
 
@@ -99,6 +106,23 @@ namespace
     constexpr int HOSTNAME_LINE_GAP = 4;     ///< Vertikaler Abstand zwischen Beschriftung und Name
     constexpr int HOSTNAME_EDIT_BTN_W = 130; ///< Breite des ändern-Knopfes im Feld
     constexpr int HOSTNAME_EDIT_BTN_H = 44;  ///< Höhe des ändern-Knopfes im Feld
+
+    // Bluetooth-Panel: Gerätekarte, Suchzeile und Trefferliste
+    constexpr int BT_CARD_H = 64;         ///< Höhe der Gerätekarte
+    constexpr int BT_GAP = 10;            ///< Abstand zwischen Karte, Suchzeile und Trefferliste
+    constexpr int BT_CARD_BTN_W = 118;    ///< Breite eines Knopfes in der Gerätekarte
+    constexpr int BT_SEARCH_BTN_W = 170;  ///< Breite des Suchknopfes
+    constexpr int BT_HIT_H = 44;          ///< Höhe einer Trefferzeile
+    constexpr int BT_HIT_GAP = 4;         ///< Abstand zwischen Trefferzeilen
+    constexpr int BT_HIT_ROWS = 4;        ///< Gezeigte Treffer, die stärksten zuerst
+    constexpr int BT_TEXT_X = 40;         ///< Texteinzug hinter dem Statuspunkt
+    constexpr int BT_BAR_W = 5;           ///< Breite eines Balkens der Empfangsstärke
+    constexpr int BT_BAR_GAP = 3;         ///< Abstand der Balken
+    constexpr int BT_BAR_COUNT = 4;       ///< Anzahl der Balken
+    constexpr int BT_HITS_Y = CONTENT_Y + BT_CARD_H + BT_GAP + WIFI_ACT_H + BT_GAP; ///< Obere Kante der Trefferliste
+    constexpr unsigned long BT_REFRESH_MS = 150; ///< Kürzester Abstand zweier Auffrischungen
+
+    static_assert(BT_HITS_Y + BT_HIT_ROWS * (BT_HIT_H + BT_HIT_GAP) - BT_HIT_GAP <= CONTENT_Y + CONTENT_H, "Die Trefferliste passt nicht in den Inhaltsbereich");
 
     // Umschalter mit Rahmen, dunkler Füllung und Statusfarbe
     constexpr int TOGGLE_W = 55;      ///< Breite des Umschalters
@@ -704,6 +728,7 @@ namespace
 const Settings::MenuEntry Settings::s_menu[] = {
     {EntryType::SECTION_HEADER, Section::CONNECTION, Panel::WIFI, SettingsKey::SETTINGS_SEC_CONNECTION},
     {EntryType::PANEL_ITEM, Section::CONNECTION, Panel::WIFI, SettingsKey::SETTINGS_MENU_WIFI},
+    {EntryType::PANEL_ITEM, Section::CONNECTION, Panel::BLUETOOTH, SettingsKey::SETTINGS_MENU_BLUETOOTH},
     {EntryType::PANEL_ITEM, Section::CONNECTION, Panel::TIME, SettingsKey::SETTINGS_MENU_TIME},
     {EntryType::PANEL_ITEM, Section::CONNECTION, Panel::TIME_WINDOW, SettingsKey::SETTINGS_MENU_TIME_WINDOW},
 
@@ -1046,6 +1071,7 @@ void Settings::initButtons()
     initToolButton(m_btnPassword, wifiActionRect(1));
     initToolButton(m_btnTest, wifiActionRect(2));
     initToolButton(m_btnDelete, wifiActionRect(3));
+    initToolButton(m_btnBtSearch, btSearchRect());
     initToolButton(m_cloudVisibilityButton, cloudVisibilityButtonRect());
     // Info-Knöpfe liegen im Footer und zeichnen direkt aufs Display.
     {
@@ -1196,6 +1222,10 @@ void Settings::draw()
             m_workDirty = true;
         }
 
+        // Der Sender meldet Suche, Verbindung und Treffer laufend, jede Änderung zeichnet das Panel neu.
+        if (m_panel == Panel::BLUETOOTH && m_btVersion != g_btSender.status().version && millis() - m_btDrawnMs >= BT_REFRESH_MS)
+            m_workDirty = true;
+
         if (m_panel == Panel::TIME && m_displayedSecondHandSweep != APP_STATE.getSecondHandSweep())
             m_workDirty = true;
 
@@ -1208,6 +1238,8 @@ void Settings::draw()
             drawWorkPanel();
         if (m_footerDirty)
             drawFooter();
+        else if (m_panel == Panel::AUDIO && m_audioShownVolume != APP_STATE.getCurrentVolume())
+            drawAudioVolumeValue(); // Lautstärke von außen geändert, etwa am Bluetooth-Gerät
 
         // Die Anzeigeseite zeigt den Senderpegel laufend mit; das geht nur nach dem Panel,
         // weil ein Neuzeichnen des Panels die Zahl sonst wieder überdecken würde.
@@ -1245,6 +1277,8 @@ uint16_t Settings::sectionColor(Section s) const
  */
 int Settings::menuEntryY(int index) const
 {
+    static_assert(sizeof(s_menu) / sizeof(s_menu[0]) == MENU_SECTION_COUNT + MENU_ITEM_COUNT, "MENU_SECTION_COUNT und MENU_ITEM_COUNT müssen zur Menüliste passen");
+
     int y = 0;
     for (int i = 0; i < index && i < s_menuCount; ++i)
         y += (s_menu[i].type == EntryType::SECTION_HEADER) ? SECTION_ROW_H : ITEM_ROW_H;
@@ -1390,6 +1424,8 @@ SettingsKey Settings::panelTitleKey(Panel p) const
     {
     case Panel::WIFI:
         return SettingsKey::SETTINGS_WIFI_TITLE;
+    case Panel::BLUETOOTH:
+        return SettingsKey::SETTINGS_BT_TITLE;
     case Panel::GENERAL:
         return SettingsKey::SETTINGS_GENERAL_TITLE;
     case Panel::SECURITY:
@@ -1424,6 +1460,8 @@ SettingsKey Settings::panelSubtitleKey(Panel p) const
     {
     case Panel::WIFI:
         return SettingsKey::SETTINGS_WIFI_SUBTITLE;
+    case Panel::BLUETOOTH:
+        return SettingsKey::SETTINGS_BT_SUBTITLE;
     case Panel::GENERAL:
         return SettingsKey::SETTINGS_GENERAL_SUBTITLE;
     case Panel::SECURITY:
@@ -1476,6 +1514,9 @@ void Settings::drawWorkPanel()
     {
     case Panel::WIFI:
         drawPanelWifi(m_workSprite);
+        break;
+    case Panel::BLUETOOTH:
+        drawPanelBluetooth(m_workSprite);
         break;
     case Panel::GENERAL:
         drawPanelGeneral(m_workSprite);
@@ -1722,6 +1763,317 @@ void Settings::drawPanelWifi(Gfx_Sprite *spr)
     spr->drawString(I18n::str(SettingsKey::SETTINGS_WIFI_HOSTNAME_EDIT),
                     editX + HOSTNAME_EDIT_BTN_W / 2, editY + HOSTNAME_EDIT_BTN_H / 2);
     spr->unloadFont();
+}
+
+// ===================================================================
+// Bluetooth-Panel
+// ===================================================================
+
+namespace
+{
+    /**
+     * @brief Kürzt einen Gerätenamen am Ende auf die verfügbare Breite, an einer Zeichengrenze.
+     */
+    template <size_t N>
+    void fitDeviceName(Gfx_Sprite *spr, const btproto::Device &device, int maxWidth, char (&out)[N])
+    {
+        stringutils::safeCopy(out, device.name[0] ? device.name : device.address);
+        size_t length = strlen(out);
+        while (length > 0 && spr->textWidth(out) > maxWidth)
+        {
+            --length;
+            while (length > 0 && (out[length] & 0xC0) == 0x80)
+                --length;
+            out[length] = '\0';
+        }
+    }
+
+    /**
+     * @brief Anzahl der hellen Balken zu einer Empfangsstärke in dBm.
+     */
+    int signalBars(const btproto::Device &device)
+    {
+        if (!device.rssiKnown)
+            return 0;
+        if (device.rssi >= -55)
+            return 4;
+        if (device.rssi >= -67)
+            return 3;
+        return device.rssi >= -79 ? 2 : 1;
+    }
+}
+
+/**
+ * @brief Geometrie der Gerätekarte (sprite-relativ)
+ */
+Settings::Rect Settings::btCardRect() const
+{
+    return {CONTENT_X, CONTENT_Y, CONTENT_W, BT_CARD_H};
+}
+
+/**
+ * @brief Geometrie eines Knopfes in der Gerätekarte (sprite-relativ)
+ */
+Settings::Rect Settings::btCardButtonRect(int slot) const
+{
+    const Rect card = btCardRect();
+    const int x = card.x + card.w - BT_GAP - (2 - slot) * BT_CARD_BTN_W - (1 - slot) * BT_GAP;
+    return {x, card.y + (card.h - WIFI_ACT_H) / 2, BT_CARD_BTN_W, WIFI_ACT_H};
+}
+
+/**
+ * @brief Geometrie des Suchknopfes (sprite-relativ)
+ */
+Settings::Rect Settings::btSearchRect() const
+{
+    return {CONTENT_X, CONTENT_Y + BT_CARD_H + BT_GAP, BT_SEARCH_BTN_W, WIFI_ACT_H};
+}
+
+/**
+ * @brief Geometrie einer Trefferzeile (sprite-relativ)
+ */
+Settings::Rect Settings::btHitRect(int row) const
+{
+    return {CONTENT_X, BT_HITS_Y + row * (BT_HIT_H + BT_HIT_GAP), CONTENT_W, BT_HIT_H};
+}
+
+/**
+ * @brief Liefert die stärksten Treffer der letzten Suche
+ */
+int Settings::btSortedHits(uint8_t (&order)[4]) const
+{
+    static_assert(sizeof(order) == BT_HIT_ROWS, "Trefferliste und Sortierung müssen gleich lang sein");
+    const btproto::LinkView &link = g_btSender.status().link;
+    auto strength = [&link](uint8_t index) -> int
+    { return link.hits[index].rssiKnown ? link.hits[index].rssi : -200; };
+
+    int count = 0;
+    for (uint8_t i = 0; i < link.hitCount; ++i)
+    {
+        int pos = count;
+        while (pos > 0 && strength(i) > strength(order[pos - 1]))
+            --pos;
+        if (pos >= BT_HIT_ROWS)
+            continue;
+        if (count < BT_HIT_ROWS)
+            ++count;
+        for (int k = count - 1; k > pos; --k)
+            order[k] = order[k - 1];
+        order[pos] = i;
+    }
+    return count;
+}
+
+/**
+ * @brief Zeichnet das Bluetooth-Panel: Gerätekarte, Suche und Treffer
+ */
+void Settings::drawPanelBluetooth(Gfx_Sprite *spr)
+{
+    const BtSender::Status &status = g_btSender.status();
+    const btproto::LinkView &link = status.link;
+    m_btVersion = status.version;
+    m_btDrawnMs = millis();
+
+    const bool connected = link.state == btproto::LinkState::CONNECTED;
+    const bool connecting = link.state == btproto::LinkState::CONNECTING;
+    const bool searching = link.state == btproto::LinkState::SEARCHING;
+    const bool stored = link.device.address[0] != '\0';
+
+    // Gerätekarte
+    const Rect card = btCardRect();
+    spr->fillSmoothRoundRect(card.x, card.y, card.w, card.h, 8, C_ROW_BG);
+    uint16_t stateColor = C_ST_INACTIVE;
+    SettingsKey stateKey = SettingsKey::SETTINGS_BT_DISCONNECTED;
+    if (!status.present)
+        stateKey = SettingsKey::SETTINGS_BT_NO_SENDER_HINT;
+    else if (connected)
+    {
+        stateKey = SettingsKey::SETTINGS_BT_CONNECTED;
+        stateColor = C_SEC_SYSTEM;
+    }
+    else if (connecting)
+    {
+        stateKey = SettingsKey::SETTINGS_BT_CONNECTING;
+        stateColor = RetroColors::Olive;
+    }
+    else if (!stored)
+        stateKey = SettingsKey::SETTINGS_BT_NO_DEVICE_HINT;
+    else if (link.attemptFailed)
+        stateKey = SettingsKey::SETTINGS_BT_FAILED;
+    spr->fillSmoothCircle(card.x + 22, card.y + card.h / 2, 6, stateColor);
+
+    const bool showLink = status.present && stored;
+    const bool showForget = showLink && !connecting && !searching;
+    const int textRight = showLink ? btCardButtonRect(showForget ? 0 : 1).x : card.x + card.w;
+    char text[64];
+    spr->setTextDatum(ML_DATUM);
+    spr->loadFont(ComfortaaBold16);
+    spr->setTextColor(C_TEXT_BRIGHT);
+    if (!status.present)
+        STRF(text, SettingsKey::SETTINGS_BT_NO_SENDER);
+    else if (!stored)
+        STRF(text, SettingsKey::SETTINGS_BT_NO_DEVICE);
+    else
+        fitDeviceName(spr, link.device, textRight - BT_GAP - card.x - BT_TEXT_X, text);
+    spr->drawString(text, card.x + BT_TEXT_X, card.y + card.h / 2 - 11);
+    spr->unloadFont();
+    spr->loadFont(ComfortaaBold14);
+    spr->setTextColor(stateColor);
+    spr->drawString(I18n::str(stateKey), card.x + BT_TEXT_X, card.y + card.h / 2 + 13);
+    spr->unloadFont();
+
+    if (!status.present)
+        return;
+
+    if (showLink)
+    {
+        initToolButton(m_btnBtLink, btCardButtonRect(showForget ? 0 : 1));
+        m_btnBtLink.setLabelText(reinterpret_cast<const char *>(I18n::str(connected    ? SettingsKey::SETTINGS_BT_BTN_DISCONNECT
+                                                                          : connecting ? SettingsKey::SETTINGS_BT_BTN_STOP
+                                                                                       : SettingsKey::SETTINGS_BT_BTN_CONNECT)));
+        m_btnBtLink.enable();
+        m_btnBtLink.drawButton();
+    }
+    if (showForget)
+    {
+        initToolButton(m_btnBtForget, btCardButtonRect(1));
+        m_btnBtForget.setLabelText(reinterpret_cast<const char *>(I18n::str(SettingsKey::SETTINGS_BT_BTN_FORGET)));
+        m_btnBtForget.enable();
+        m_btnBtForget.drawButton();
+    }
+
+    // Suche: Knopf links, Hinweis daneben
+    const Rect search = btSearchRect();
+    m_btnBtSearch.setLabelText(reinterpret_cast<const char *>(I18n::str(SettingsKey::SETTINGS_BT_BTN_SEARCH)));
+    if (connected || connecting || searching)
+        m_btnBtSearch.disable();
+    else
+        m_btnBtSearch.enable();
+    m_btnBtSearch.drawButton();
+
+    if (connected)
+        STRF(text, SettingsKey::SETTINGS_BT_HINT_CONNECTED);
+    else if (searching)
+        STRF(text, SettingsKey::SETTINGS_BT_HINT_RUNNING_FMT, link.hitCount);
+    else if (link.error[0])
+        STRF(text, SettingsKey::SETTINGS_BT_HINT_BUSY);
+    else if (link.hitCount > 0)
+        STRF(text, SettingsKey::SETTINGS_BT_HINT_CHOOSE);
+    else if (link.searchDone)
+        STRF(text, SettingsKey::SETTINGS_BT_HINT_NONE);
+    else
+        STRF(text, SettingsKey::SETTINGS_BT_HINT_SEARCH);
+    spr->setTextDatum(ML_DATUM);
+    spr->loadFont(ComfortaaBold14);
+    spr->setTextColor(C_SUB);
+    spr->drawString(text, search.x + search.w + BT_GAP + 4, search.y + search.h / 2);
+    spr->unloadFont();
+
+    if (connected || connecting)
+        return;
+
+    // Treffer
+    uint8_t order[BT_HIT_ROWS] = {};
+    const int count = btSortedHits(order);
+    spr->loadFont(ComfortaaBold16);
+    for (int row = 0; row < count; ++row)
+    {
+        const btproto::Device &hit = link.hits[order[row]];
+        const Rect r = btHitRect(row);
+        const int barsX = r.x + r.w - BT_GAP - BT_BAR_COUNT * (BT_BAR_W + BT_BAR_GAP);
+        spr->fillSmoothRoundRect(r.x, r.y, r.w, r.h, 8, C_ROW_BG);
+        fitDeviceName(spr, hit, barsX - BT_GAP - r.x - 14, text);
+        spr->setTextColor(C_TEXT_BRIGHT);
+        spr->drawString(text, r.x + 14, r.y + r.h / 2);
+        const int bars = signalBars(hit);
+        for (int i = 0; i < BT_BAR_COUNT; ++i)
+        {
+            const int h = 6 + i * 5;
+            spr->fillRect(barsX + i * (BT_BAR_W + BT_BAR_GAP), r.y + r.h / 2 + 10 - h, BT_BAR_W, h, i < bars ? C_SEC_CONNECTION : C_DOT_EMPTY);
+        }
+    }
+    spr->unloadFont();
+}
+
+/**
+ * @brief Behandelt Taps im Bluetooth-Panel
+ */
+void Settings::handleBluetoothTouch(int sx, int sy)
+{
+    const BtSender::Status &status = g_btSender.status();
+    const btproto::LinkView &link = status.link;
+    if (!status.present)
+        return;
+
+    const bool connected = link.state == btproto::LinkState::CONNECTED;
+    const bool connecting = link.state == btproto::LinkState::CONNECTING;
+    const bool searching = link.state == btproto::LinkState::SEARCHING;
+    auto hit = [sx, sy](const Rect &r)
+    { return pointIn(sx, sy, r.x, r.y, r.w, r.h); };
+
+    if (link.device.address[0] != '\0')
+    {
+        const bool showForget = !connecting && !searching;
+        if (hit(btCardButtonRect(showForget ? 0 : 1)))
+        {
+            if (connected || connecting)
+                g_btSender.request(BtSender::Command::DISCONNECT);
+            else
+                g_btSender.request(BtSender::Command::CONNECT, link.device.address);
+            return;
+        }
+        if (showForget && hit(btCardButtonRect(1)))
+        {
+            startBluetoothForgetDialog();
+            return;
+        }
+    }
+    if (connected || connecting)
+        return;
+
+    if (!searching && hit(btSearchRect()))
+    {
+        g_btSender.request(BtSender::Command::SEARCH);
+        return;
+    }
+
+    uint8_t order[BT_HIT_ROWS] = {};
+    const int count = btSortedHits(order);
+    for (int row = 0; row < count; ++row)
+    {
+        if (!hit(btHitRect(row)))
+            continue;
+        g_btSender.request(BtSender::Command::CONNECT, link.hits[order[row]].address);
+        return;
+    }
+}
+
+/**
+ * @brief Fragt vor dem Vergessen des gekoppelten Geräts nach
+ */
+void Settings::startBluetoothForgetDialog()
+{
+    if (!m_tft)
+        return;
+
+    char title[48];
+    STRF(title, SettingsKey::SETTINGS_BT_FORGET_TITLE);
+    char msg[96];
+    STRF(msg, SettingsKey::SETTINGS_BT_FORGET_MSG);
+
+    m_activeMessageBox.reset(new MessageBox(m_tft));
+    m_activeMessageBox->setBounds(200, 140, 400, 200);
+    m_activeMessageBox->setTitle(title);
+    m_activeMessageBox->setMessage(msg);
+    m_activeMessageBox->setButtonLabels(
+        reinterpret_cast<const char *>(I18n::str(SettingsKey::SETTINGS_BT_BTN_FORGET)),
+        reinterpret_cast<const char *>(I18n::str(CommonKey::COMMON_BTN_CANCEL)));
+    m_activeMessageBox->setCallback([](bool confirmed)
+                                    {
+        if (confirmed)
+            g_btSender.request(BtSender::Command::FORGET); });
+    m_activeMessageBox->start();
+    changeState(State::SHOWING_MESSAGE);
 }
 
 // ===================================================================
@@ -2417,7 +2769,8 @@ void Settings::drawAudioVolumeValue()
     if (!m_audioVolSprite)
         return;
 
-    const uint8_t vol = constrain(APP_STATE.getCurrentVolume(), 0, 99);
+    m_audioShownVolume = APP_STATE.getCurrentVolume();
+    const uint8_t vol = constrain(m_audioShownVolume, 0, 99);
     char volStr[4];
     stringutils::safeFormat(volStr, "%2d", vol);
     m_audioVolDots.setText(volStr);
@@ -2642,6 +2995,9 @@ void Settings::handleWorkTouch(int32_t tx, int32_t ty)
     {
     case Panel::WIFI:
         handleWifiTouch(sx, sy);
+        break;
+    case Panel::BLUETOOTH:
+        handleBluetoothTouch(sx, sy);
         break;
     case Panel::GENERAL:
         handleGeneralTouch(sx, sy);

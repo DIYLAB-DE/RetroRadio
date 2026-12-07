@@ -3881,7 +3881,7 @@ void DayView::sdBrowse()
 
     FileExplorerConfig config;
     config.title = reinterpret_cast<const char *>(STR(SDPlayerKey::FILEEXPLORER_TITLE));
-    config.setExtensions({".mp3", ".aac", ".flac", ".m4a", ".ogg"});
+    config.setExtensions({".mp3", ".aac", ".flac", ".m4a", ".ogg", ".wav"});
 
     m_fileExplorer->setBounds(
         (m_tft->width() - 550) / 2,

@@ -17,7 +17,7 @@ RetroRadio ist ein PlatformIO-Projekt mit Arduino-ESP32 für den ESP32-S3. Das D
 | `partitions_8mb.csv`, `partitions_16mb.csv` | Partitionierung der jeweiligen Flashgröße |
 | `docs/` | Aufbau, Bedienung, Dienste, Hardwaredateien, Abbildungen und Lizenzbeilagen |
 
-Die Audiobibliothek [audio-lite v0.2.0](https://github.com/DIYLAB-DE/audio-lite/tree/v0.2.0) wird von PlatformIO über die feste Abhängigkeit in `platformio.ini` bezogen. Beide Flashvarianten verwenden SD-Leseportionen von 4096 Byte.
+Die Audiobibliothek [audio-lite v0.3.0](https://github.com/DIYLAB-DE/audio-lite/tree/v0.3.0) wird von PlatformIO über die feste Abhängigkeit in `platformio.ini` bezogen. Beim Einlesen der Dateiköpfe in `loop()` lesen beide Flashvarianten in Portionen von 4096 Byte. Während der Wiedergabe lädt ein eigener Lese-Task von audio-lite lokale Dateien in Blöcken von 32 KB nach.
 
 ## Anwendungen und gemeinsame Bausteine
 

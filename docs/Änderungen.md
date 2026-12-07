@@ -2,6 +2,32 @@
 
 [RetroRadio](../README.md) > [Dokumentation](../README.md#dokumentation) > Änderungen
 
+## v26.12.7
+
+### Neu
+
+- **Bluetooth:** Mit einem zusätzlichen M5Stamp Pico als [Bluetooth-Sender](Bluetooth-Sender.md) spielt das Radio über Bluetooth-Kopfhörer und -Lautsprecher. Der Pico hört am I2S-Ausgang mit und wird über den vorhandenen I2C-Bus gesteuert, am Displayboard belegt er keinen weiteren Anschluss. Seine Firmware liegt im Unterordner [`bt-sender`](../bt-sender/README.md) und wird mit PlatformIO übertragen.
+- **Einstellungen -> Bluetooth:** Die neue Seite sucht Geräte, koppelt, verbindet, trennt und vergisst sie. Ohne Pico zeigt sie **Kein Bluetooth-Sender gefunden**, sonst ändert sich am Radio nichts.
+- **Lautstärke über Bluetooth:** Bei verbundenem Gerät regelt jeder Lautstärkeregler des Radios das Bluetooth-Gerät, Tasten am Gerät bewegen den Regler mit. Die eingebauten Lautsprecher schweigen so lange. Nach dem Trennen ist das Radio stumm geschaltet.
+- **WAV-Dateien:** Die Dateiauswahl des SD-Players und die der Tagesansicht zeigen auch WAV-Dateien. Format und Bitrate stehen wie bei den anderen Formaten in der Anzeige.
+- **Verdrahtungsplan für jede Ausbaustufe:** Der [Verdrahtungsplan](hardware/pläne/RetroRadio-Verdrahtungsplan.pdf) hat acht Blätter. Blatt 1 zeigt den Vollausbau mit Lautsprechern, Line-Out und Bluetooth-Sender, Blatt 2 die Lötpunkte und Einzelheiten. Die Blätter 3 bis 8 zeigen die übrigen sechs Ausbaustufen, jede nur mit den Modulen, die sie braucht. Oben rechts zeigen Häkchen, welche Ausgänge das Blatt enthält.
+
+### Geändert
+
+- **Audio-Ausbauvarianten:** Die Tabellen in [Aufbau](Aufbau.md#audio-ausbauvarianten) und [Bauteile](Bauteile.md) haben sieben Zeilen, eine je Kombination aus Lautsprechern, Line-Out und Bluetooth, mit den benötigten Teilen und dem Link auf ihr Blatt.
+- **Audiobibliothek:** [audio-lite v0.3.0](https://github.com/DIYLAB-DE/audio-lite/tree/v0.3.0) lädt Dateien von der SD-Karte im Hintergrund in Blöcken von 32 KB nach.
+- **Start:** Beim Einschalten prüft das Radio, ob Hintergrundbeleuchtung, Display und Touch richtig eingerichtet sind, und wiederholt das bei Bedarf bis zu fünfmal.
+- **Fehlerhilfe:** Bleibt der Bildschirm beim Einschalten dunkel, nennt die [Fehlerhilfe](Fehlerhilfe.md) RESET und eine kräftigere Stromversorgung.
+
+### Behoben
+
+- **WAV mit 96 kHz:** Solche Dateien stockten im SD-Player hörbar. Sie spielen jetzt durchgehend, auch nach einem Sprung, einer Pause und einem Titelwechsel.
+- **Stoppen aus der Pause:** Wird eine Datei im SD-Player aus der Pause heraus gestoppt oder gewechselt, schließt die Audiobibliothek sie jetzt. Vorher blieb sie offen, nach vielen solchen Wechseln ließ sich keine Datei mehr öffnen. Am RetroRadio wurde das nicht beobachtet.
+
+### Bekannt und offen
+
+Das Displaybild kann weiterhin kurz seitlich zucken. Diese Version enthält keine nachgewiesene Behebung. Mit eingebautem Bluetooth-Sender blieb der Bildschirm am Testgerät zweimal beim ersten Einschalten nach langer Pause dunkel, beide Male an einer USB-2.0-Buchse des Rechners. Ein Druck auf RESET half sofort, an einer USB-C-Buchse mit kurzem Kabel startete es ohne Befund. Vermutet wird eine zu schwache Stromversorgung beim Einschalten, nachgewiesen ist das nicht. Die 16-MB-Boardvariante, der Web-Flasher mit Edge und Opera unter Windows und die Erstinstallation unter macOS sind noch nicht praktisch geprüft.
+
 ## v26.12.2
 
 ### Neu

@@ -13,6 +13,7 @@
 #include "Button.h"
 #include "FileExplorer.h"
 #include "Gfx.h"
+#include "KnobGlide.h"
 #include "Logger.h"
 #include "MessageBox.h"
 #include "SleepTimer.h"
@@ -627,7 +628,8 @@ private:
     bool m_muteTriggered = false;                           ///< Flag: Mute wurde bereits getriggert (verhindert Mehrfach-Trigger)
     float m_totalDegrees = 0.0f;                            ///< Gesamtwinkel des Lautstärkereglers
     float m_lastAngle = 0.0f;                               ///< Letzter Winkel für Delta-Berechnung
-    uint8_t m_prevVol = 0;                                  ///< Vorherige Lautstärke
+    uint8_t m_prevVol = 0;                                  ///< Zuletzt gezeichnete Lautstärke
+    KnobGlide m_knobGlide;                                  ///< Führt die Markierung weich nach, wenn sich die Lautstärke ohne Finger ändert
 
     // ===================================================================
     // Equalizer-Zustand
@@ -678,6 +680,8 @@ private:
     void drawMetaText(bool init, const char *first = "", const char *second = "", uint16_t firstColor = 0x5370, uint16_t secondColor = TFT_SILVER, uint16_t separatorColor = TFT_DARKGRAY, const char *separator = " | ", int reservedPixels = 10, uint16_t backgroundColor = 0x1082);
     void calcMarkerPos(float angleDeg, int center, int radiusOffset, int &outX, int &outY);
     void drawKnob(bool init, uint8_t vol = 0, bool skipCallbacks = false);
+    void followVolume(); ///< Führt den Regler einer Lautstärke nach, die sich ohne Finger geändert hat
+    void renderKnob(uint8_t vol); ///< Zeichnet nur das Bild des Lautstärkereglers, ohne Beschriftung und ohne Callbacks
     void drawTracks(bool init, int8_t balance = 0, int8_t gainLowPass = 0, int8_t gainBandPass = 0, int8_t gainHighPass = 0, bool skipCallbacks = false);
     void drawPlaylist();
 
