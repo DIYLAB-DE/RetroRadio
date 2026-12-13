@@ -11,9 +11,9 @@ Der eigene RetroRadio-Quellcode steht unter der **GNU GPL Version 3**, siehe [vo
 | RetroRadio | DIYLAB-DE, GPL-3.0 | [GPLv3](../LICENSE) |
 | Bluetooth-Sender unter `bt-sender/` | DIYLAB-DE, GPL-3.0 | [GPLv3](../LICENSE) |
 | Web-Flasher unter `webflasher/` | Seite und Ablauf von DIYLAB-DE, GPL-3.0. Enthält unverändert esptool-js 0.7.1 von Espressif Systems (Apache-2.0) mit der Kompression pako 2.1.0 von Vitaly Puzrin und Andrei Tuputcyn (MIT, mit Teilen von zlib) | [Herkunft](../webflasher/esptool-js/README.md), [Apache-2.0](../webflasher/esptool-js/LICENSE), [pako](../webflasher/esptool-js/pako-LICENSE) |
-| audio-lite v0.3.0 | Veränderte Fassung von Wolle/schreibfaul1s ESP32-audioI2S 3.4.7, GPL-3.0 | [Herkunft und Änderungen](https://github.com/DIYLAB-DE/audio-lite/blob/v0.3.0/README.md), [Lizenz](https://github.com/DIYLAB-DE/audio-lite/blob/v0.3.0/LICENSE) |
+| audio-lite v0.5.0 | Veränderte Fassung von Wolle/schreibfaul1s ESP32-audioI2S 3.4.7, GPL-3.0 | [Herkunft und Änderungen](https://github.com/DIYLAB-DE/audio-lite/blob/v0.5.0/README.md), [Lizenz](https://github.com/DIYLAB-DE/audio-lite/blob/v0.5.0/LICENSE) |
 | MP3-Decoder in audio-lite | Auf Helix von RealNetworks basierend, separate Helix-Texte siehe unten | [Helix-Hinweis](lizenzen/Helix-LICENSE.txt), [RPSL](lizenzen/Helix-RPSL.txt), [RCSL](lizenzen/Helix-RCSL.txt) |
-| AAC-Decoder | libfaad2, M. Bakker/Nero AG, GPL-2.0-or-later laut Dateiköpfen | [GPLv2](lizenzen/GPL-2.txt), [Urhebervermerke im Decoder](https://github.com/DIYLAB-DE/audio-lite/tree/v0.3.0/src/aac_decoder) |
+| AAC-Decoder | libfaad2, M. Bakker/Nero AG, GPL-2.0-or-later laut Dateiköpfen | [GPLv2](lizenzen/GPL-2.txt), [Urhebervermerke im Decoder](https://github.com/DIYLAB-DE/audio-lite/tree/v0.5.0/src/aac_decoder) |
 | Vorbis-Decoder | Xiph.Org Foundation, Dateikopf nennt Copyright 1994-2007 und BSD-Bedingungen | [Xiph-Lizenztext](lizenzen/Xiph-Vorbis-COPYING.txt), ursprüngliche Vermerke im Decoder |
 | KissFFT | Mark Borgerding, Copyright 2003-2010, BSD-3-Clause | [COPYING](lizenzen/KissFFT-COPYING.txt), [BSD-Bedingungen](lizenzen/KissFFT-BSD-3-Clause.txt) |
 | QR-Code-Generator | Project Nayuki, MIT | Vollständiger Text in [qrcodegen.h](../include/qrcodegen.h) und [qrcodegen.c](../src/qrcodegen.c) |
@@ -32,7 +32,7 @@ Die PlatformIO-Abhängigkeiten werden anhand der Projektkonfiguration bezogen. D
 
 ### Helix-Herkunft
 
-audio-lite übernimmt den MP3-Decoder aus [ESP32-audioI2S 3.4.7, Commit 59bf36b](https://github.com/schreibfaul1/ESP32-audioI2S/tree/59bf36b214580ad2d1157748cd0268c9376d6640). Der [Dateikopf dieses Stands](https://github.com/schreibfaul1/ESP32-audioI2S/blob/59bf36b214580ad2d1157748cd0268c9376d6640/src/mp3_decoder/mp3_decoder.h) nennt Helix als Grundlage. Die Änderungen für RetroRadio sind unter [audio-lite](https://github.com/DIYLAB-DE/audio-lite/blob/v0.3.0/README.md) beschrieben.
+audio-lite übernimmt den MP3-Decoder aus [ESP32-audioI2S 3.4.7, Commit 59bf36b](https://github.com/schreibfaul1/ESP32-audioI2S/tree/59bf36b214580ad2d1157748cd0268c9376d6640). Der [Dateikopf dieses Stands](https://github.com/schreibfaul1/ESP32-audioI2S/blob/59bf36b214580ad2d1157748cd0268c9376d6640/src/mp3_decoder/mp3_decoder.h) nennt Helix als Grundlage. Die Änderungen für RetroRadio sind unter [audio-lite](https://github.com/DIYLAB-DE/audio-lite/blob/v0.5.0/README.md) beschrieben.
 
 Die öffentlich belegbaren Stationen der Herkunft sind:
 
@@ -54,7 +54,7 @@ Die Konstruktion stammt von Bruno / DIYLAB-DE. Die Lautsprechergitter hat Frank 
 
 Comfortaa Bold, Atkinson Hyperlegible Next Medium und League Gothic stehen unter SIL OFL 1.1. Die vollständigen Texte und Urheberangaben stehen unter [Schriftarten](fonts/README.md). Die Webschrift ist lokal im HTML eingebettet, dort ist ihr Lizenztext beigefügt. Die PDF-Anleitung verwendet DejaVu Sans und DejaVu Sans Mono, die [zugehörigen Lizenzvermerke](lizenzen/DejaVu-Lizenz.txt) liegen ebenfalls bei.
 
-Die verwendeten Phosphor-Symbole stammen von **Phosphor Icons**, Copyright 2023, unter MIT. Die Haus-Taste für das Hauptmenü verwendet eine für das Display angepasste Kontur von [House Bold](https://github.com/phosphor-icons/core/blob/main/assets/bold/house-bold.svg). Das Taschenmesser-Symbol stammt von **Lucide Icons and Contributors**, Copyright 2026, unter ISC. Die vollständigen Texte liegen als [Phosphor-Lizenz](lizenzen/Phosphor-Lizenz.txt) und [Lucide-Lizenz](lizenzen/Lucide-Lizenz.txt) bei. Die Herkunftshinweise der übrigen Symbolgeometrien stehen in `IconShapeData.h`.
+Die verwendeten Phosphor-Symbole stammen von **Phosphor Icons**, Copyright 2023, unter MIT. Die Haus-Taste für das Hauptmenü verwendet eine für das Display angepasste Kontur von [House Bold](https://github.com/phosphor-icons/core/blob/main/assets/bold/house-bold.svg). Ebenso angepasst sind die Tasten Zurücksetzen in Radio und SD-Player sowie Dateiauswahl, Liste leeren und Zufallswiedergabe im SD-Player nach [Arrow Counter Clockwise Bold](https://github.com/phosphor-icons/core/blob/main/assets/bold/arrow-counter-clockwise-bold.svg), [Folder Open Bold](https://github.com/phosphor-icons/core/blob/main/assets/bold/folder-open-bold.svg), [Trash Bold](https://github.com/phosphor-icons/core/blob/main/assets/bold/trash-bold.svg) und [Shuffle Bold](https://github.com/phosphor-icons/core/blob/main/assets/bold/shuffle-bold.svg). Das Taschenmesser-Symbol stammt von **Lucide Icons and Contributors**, Copyright 2026, unter ISC. Die vollständigen Texte liegen als [Phosphor-Lizenz](lizenzen/Phosphor-Lizenz.txt) und [Lucide-Lizenz](lizenzen/Lucide-Lizenz.txt) bei. Die Herkunftshinweise der übrigen Symbolgeometrien stehen in `IconShapeData.h`.
 
 ## Darstellungen und Bilder
 

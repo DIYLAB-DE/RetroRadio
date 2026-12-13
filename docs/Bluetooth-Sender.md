@@ -89,13 +89,13 @@ Wer die Startmeldungen sehen möchte, liest sie bei gestecktem Adapter mit `pio 
 
 ## Koppeln und verbinden
 
-Die Seite **Einstellungen -> Bluetooth** zeigt oben das gespeicherte Gerät mit seinem Zustand: **verbunden**, **wird verbunden ...**, **nicht verbunden** oder **nicht erreichbar, ist es eingeschaltet?**. Daneben stehen die Tasten **verbinden** (während des Verbindens **abbrechen**, bei bestehender Verbindung **trennen**) und **vergessen**. Darunter folgt die Taste **geräte suchen** mit einem Hinweis.
+Die Seite **Einstellungen -> Bluetooth** zeigt oben das gespeicherte Gerät mit seinem Zustand: **verbunden**, **wird verbunden ...**, **nicht verbunden** oder **nicht erreichbar, ist es eingeschaltet?**. Daneben stehen die Tasten **verbinden** (während des Verbindens **abbrechen**, bei bestehender Verbindung **trennen**) und **vergessen**. Darunter folgt die Taste **geräte suchen** mit einem Hinweis. Rechts in der Titelbox steht der Firmwarestand des Pico, etwa **Bluetooth-Sender v2.5**.
 
 1. Bringe den Kopfhörer oder Lautsprecher in Kopplungsbereitschaft, meist durch langes Halten der Ein-Taste, bis die LED blinkt.
 2. Tippe auf **geräte suchen**. Während der Suche steht daneben, wie viele Geräte schon gefunden sind. Danach zeigt die Liste die vier Geräte mit dem stärksten Empfang.
 3. Tippe Dein Gerät an. Der Pico koppelt es, verbindet sich und speichert es.
 
-Danach verbindet und trennt die Taste in der Gerätezeile. **vergessen** löscht nach einer Rückfrage die Kopplung im Pico, für eine neue Kopplung muss das Gerät wieder in Kopplungsbereitschaft. **geräte suchen** geht nur ohne bestehende Verbindung. Für ein anderes Gerät trennst Du zuerst, suchst dann und tippst das andere Gerät an.
+Danach verbindet und trennt die Taste in der Gerätezeile. Nach **trennen** oder **abbrechen** bleibt das Gerät getrennt, auch wenn es gerade noch dabei war, sich zu verbinden. Wieder verbunden wird es erst, wenn Du auf **verbinden** tippst oder das Radio aus- und wieder einschaltest. **vergessen** löscht nach einer Rückfrage die Kopplung im Pico, für eine neue Kopplung muss das Gerät wieder in Kopplungsbereitschaft. **geräte suchen** geht nur ohne bestehende Verbindung. Für ein anderes Gerät trennst Du zuerst, suchst dann und tippst das andere Gerät an.
 
 Nach einem Neustart wartet der Pico kurz auf das gespeicherte Gerät und ruft es dann bis zu dreimal an. Das Gerät muss dafür nur eingeschaltet sein. Meldet es sich später von selbst, nimmt der Pico es an. Andere Geräte weist er ab. Gegenüber Kopfhörern und Lautsprechern heißt der Pico **RetroRadio** mit sechs Zeichen seiner Adresse dahinter, so lassen sich mehrere Sender unterscheiden.
 

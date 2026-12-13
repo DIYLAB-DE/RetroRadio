@@ -37,6 +37,16 @@ namespace
     // Farbe des gezeichneten Stummschaltsymbols, an der früheren Bitmap abgelesen
     constexpr uint16_t ICON_MUTE_COLOR = 0x9CF3;      ///< Strichfarbe des Stummschaltsymbols
     constexpr uint16_t ICON_MUTE_BACKGROUND = 0x0000; ///< Freie Fläche des Stummschaltsymbols
+
+    /**
+     * @brief Liefert die Konfiguration der Dateiauswahl mit den abspielbaren Endungen, die auch die Zufallswiedergabe annimmt
+     */
+    FileExplorerConfig audioFileConfig()
+    {
+        FileExplorerConfig config;
+        config.setExtensions({".mp3", ".aac", ".flac", ".m4a", ".ogg", ".wav"});
+        return config;
+    }
 }
 
 /**
@@ -84,11 +94,13 @@ static int jpegDrawCB(JPEGDRAW *p)
 const char *SdPlayer::m_sleepLabels[] = {"5", "15", "25", "45", "60", Button::HOME_LABEL};
 int SdPlayer::m_sleepValues[] = {5, 15, 25, 45, 60, 0};
 
-const SdPlayerButton SdPlayer::m_buttonDefs[4] = {
-    {513, 435, 75, 45, 4, 0x39E8, TFT_BLACK, TFT_DARKGREY, "durchs."},        // Playlist durchsuchen
-    {598, 435, 70, 45, 4, 0x39E8, TFT_BLACK, TFT_DARKGREY, "leeren"},         // Playlist leeren
-    {678, 435, 67, 45, 4, 0x39E8, TFT_BLACK, TFT_DARKGREY, "reset"},          // Reset
-    {755, 435, 45, 45, 4, 0x39E8, TFT_BLACK, TFT_DARKGREY, Button::HOME_LABEL} // Hauptmenü/Sleep-Timer
+// Die Zufallstaste steht als Index SHUFFLE_BUTTON am Ende, sitzt aber links neben dem Ordner
+const SdPlayerButton SdPlayer::m_buttonDefs[CONTROL_BUTTON_COUNT] = {
+    {590, 435, 45, 45, 4, 0x39E8, TFT_BLACK, TFT_DARKGREY, "^OPEN:32:5370^"},  // Playlist durchsuchen
+    {645, 435, 45, 45, 4, 0x39E8, TFT_BLACK, TFT_DARKGREY, "^TRASH:32:5370^"}, // Playlist leeren
+    {700, 435, 45, 45, 4, 0x39E8, TFT_BLACK, TFT_DARKGREY, "^RESET:32:5370^"}, // Reset
+    {755, 435, 45, 45, 4, 0x39E8, TFT_BLACK, TFT_DARKGREY, Button::HOME_LABEL}, // Hauptmenü/Sleep-Timer
+    {535, 435, 45, 45, 4, 0x39E8, TFT_BLACK, TFT_DARKGREY, "^SHUFFLE:32:5370^"} // Zufallswiedergabe
 };
 
 const SdPlayerButton SdPlayer::m_playerButtonDefs[5] = {
@@ -197,13 +209,21 @@ AppModule SdPlayer::type() const
  */
 bool SdPlayer::isFileInPlaylist(const char *path) const
 {
-    for (const auto &entry : m_playlist)
+    return findInPlaylist(path) >= 0;
+}
+
+/**
+ * @brief Liefert den Playlist-Index eines Dateipfads, -1 wenn er fehlt
+ */
+int SdPlayer::findInPlaylist(const char *path) const
+{
+    for (size_t i = 0; i < m_playlist.size(); ++i)
     {
-        if (strcmp(entry.path, path) == 0)
-            return true;
+        if (strcmp(m_playlist[i].path, path) == 0)
+            return static_cast<int>(i);
     }
 
-    return false;
+    return -1;
 }
 
 /**
@@ -1295,7 +1315,7 @@ void SdPlayer::drawDetails(bool init)
         else if (strcmp(currentFileType, "FLAC") == 0)
             badgeColor = 0x07E0; // Grün
         else if (strcmp(currentFileType, "WAV") == 0)
-            badgeColor = 0xFD20; // Orange
+            badgeColor = RetroColors::Coral;
         else if (strcmp(currentFileType, "AAC") == 0 || strcmp(currentFileType, "M4A") == 0)
             badgeColor = 0x7BEF; // Hellblau
         else if (strcmp(currentFileType, "OGG") == 0)
@@ -1329,8 +1349,8 @@ void SdPlayer::drawDetails(bool init)
             badgesWidth = bitrateW + badgeRightMargin;
 
         const int textX = 8;
-        const int albumY = 6;
-        const int trackY = 26;
+        const int albumY = 3;
+        const int trackY = 23;
         const int maxAlbumWidth = m_sprDetails->width() - textX - 10;              // Album nutzt volle Breite
         const int maxTrackWidth = m_sprDetails->width() - textX - badgesWidth - 5; // Tracknummer lässt Platz für Badges
 
@@ -1397,8 +1417,8 @@ void SdPlayer::drawDetails(bool init)
 void SdPlayer::drawIdleDetails()
 {
     constexpr int TEXT_X = 8;
-    constexpr int LINE1_Y = 6;
-    constexpr int LINE2_Y = 26;
+    constexpr int LINE1_Y = 3;
+    constexpr int LINE2_Y = 23;
     constexpr uint64_t GIB = 1024ULL * 1024ULL * 1024ULL;
     const int maxWidth = m_sprDetails->width() - 2 * TEXT_X;
 
@@ -1530,7 +1550,7 @@ bool SdPlayer::init(DS1307_RTC &rtc, const SdPlayerCallbacks &callbacks)
     m_sprDiv->pushSprite(0, 307);
 
     // Control-Buttons initialisieren
-    for (int i = 0; i < 4; i++)
+    for (int i = 0; i < CONTROL_BUTTON_COUNT; i++)
     {
         m_controlButtons[i].initButton(
             m_tft,                                     // TFT-Zeichenobjekt
@@ -1549,11 +1569,7 @@ bool SdPlayer::init(DS1307_RTC &rtc, const SdPlayerCallbacks &callbacks)
         m_controlButtons[i].setFont(LeagueGothicCond34);
     }
 
-    // Browse- und Clear-Button mit Sprach-Labels überschreiben
-    m_controlButtons[0].setLabelText(reinterpret_cast<PGM_P>(STR(SDPlayerKey::SDPLAYER_BTN_BROWSE)));
-    m_controlButtons[1].setLabelText(reinterpret_cast<PGM_P>(STR(SDPlayerKey::SDPLAYER_BTN_CLEAR)));
-
-    for (int i = 0; i < 4; i++)
+    for (int i = 0; i < CONTROL_BUTTON_COUNT; i++)
         m_controlButtons[i].drawButton();
 
     // Play-Taste vollständig im Sprite aufbauen, einschließlich gedrücktem Rahmen und Modusfarbe.
@@ -1699,10 +1715,8 @@ void SdPlayer::redrawAll()
         drawCoverFallback(nullptr);
     }
 
-    // Control-Buttons mit aktuellen Sprach-Labels neu zeichnen
-    m_controlButtons[0].setLabelText(reinterpret_cast<PGM_P>(STR(SDPlayerKey::SDPLAYER_BTN_BROWSE)));
-    m_controlButtons[1].setLabelText(reinterpret_cast<PGM_P>(STR(SDPlayerKey::SDPLAYER_BTN_CLEAR)));
-    for (int i = 0; i < 4; i++)
+    // Control-Buttons neu zeichnen (Symbole, keine Sprach-Strings)
+    for (int i = 0; i < CONTROL_BUTTON_COUNT; i++)
         m_controlButtons[i].drawButton();
 
     // Player-Buttons neu zeichnen (Symbole, keine Sprach-Strings)
@@ -1939,22 +1953,25 @@ void SdPlayer::buildWrapSprite()
     constexpr uint16_t HUB_DARK = 0x1082; ///< dunkle Nabenfläche
     constexpr uint16_t RIM_COLOR = 0xCE79; ///< gedämpft heller Zahnkranz
     constexpr uint16_t AXIS_COLOR = 0x632C; ///< grauer Dornstift
+    constexpr float RIM_R = 14.5f;          ///< Außenkante des Zahnkranzes
+    constexpr float TOOTH_R = 1.8f;         ///< Radius der Zähne, die Zähne werden rund doppelt so breit
+    constexpr float TOOTH_OUT = RIM_R - TOOTH_R; ///< Äußeres Zahnende, die runde Spitze endet an der Außenkante
+    constexpr float TOOTH_IN = 9.0f;        ///< Inneres Zahnende
 
     const CassetteDesign &d = m_cassetteDesigns[m_cassetteDesignIdx];
 
     m_sprWrap->clear(WRAP_TRANSP);
     m_sprWrap->fillSmoothCircle(MID, MID, d.hubCoverR, RING_BG);
     m_sprWrap->fillSmoothCircle(MID, MID, 16, HUB_DARK);
-    m_sprWrap->drawSmoothCircle(MID, MID, 14.5f, 2.6f, RIM_COLOR, HUB_DARK);
+    m_sprWrap->drawSmoothCircle(MID, MID, RIM_R, 2.6f, RIM_COLOR, HUB_DARK);
 
-    // 6 Zähne ragen vom Ring nach innen (bei 0°, 60°, 120°, 180°, 240°, 300°)
+    // 6 Zähne ragen vom Ring nach innen (bei 0°, 60°, 120°, 180°, 240°, 300°). Die Endpunkte bleiben ungerundet, auf ganze Pixel gerundete Endpunkte schieben die Spitzen über die Außenkante und stellen die Zähne schief.
     for (int i = 0; i < 6; ++i)
     {
         const float a = i * 60.0f * 3.1415927f / 180.0f;
         const float sx = sinf(a);
         const float cy = cosf(a);
-        m_sprWrap->drawWideLine((int)roundf(MID + 13.0f * sx), (int)roundf(MID - 13.0f * cy),
-                                (int)roundf(MID + 9.0f * sx), (int)roundf(MID - 9.0f * cy), 1.8f, RIM_COLOR);
+        m_sprWrap->drawWideLineSubpixel(MID + TOOTH_OUT * sx, MID - TOOTH_OUT * cy, MID + TOOTH_IN * sx, MID - TOOTH_IN * cy, TOOTH_R, RIM_COLOR);
     }
 
     m_sprWrap->fillSmoothCircle(MID, MID, 2.5f, AXIS_COLOR);
@@ -2326,6 +2343,10 @@ void SdPlayer::draw()
         }
         updateScrollPhysics();
 
+        // Zufallsweg weiterlesen und den Zustand der Taste nachziehen
+        updateShuffle();
+        updateShuffleButton();
+
         // Button-States aktualisieren
         static PlaybackState lastPlaybackState = PlaybackState::STOPPED;
         static uint32_t lastPulseUpdate = 0;
@@ -2467,7 +2488,7 @@ void SdPlayer::draw()
     {
         int remaining = 0, seconds = 0;
         m_sleepDlg->getRemainingTime(remaining, seconds);
-        (m_visualizer.getMode() == VisMode::VIS_GONIO) ? drawAnalogClock(false, 721, 354, remaining, seconds) : drawDigitalClock(false, 355, 435, remaining, seconds);
+        (m_visualizer.getMode() == VisMode::VIS_GONIO) ? drawAnalogClock(false, 721, 354, remaining, seconds) : drawDigitalClock(false, 355, 435, remaining, seconds, m_sleepDlg->getTotalSeconds());
     }
     else
     {
@@ -3810,6 +3831,9 @@ void SdPlayer::playCurrentTrack()
 
     if (m_currentTrackIndex >= 0 && m_currentTrackIndex < m_playlist.size())
     {
+        // Ein gestarteter Titel beendet das Warten der Zufallswiedergabe, der nächste gefundene Titel wird nur angehängt
+        m_shuffleStartNow = false;
+
         // Alten Track stoppen
         requestBackendStop();
 
@@ -3898,6 +3922,19 @@ void SdPlayer::playNextTrack()
 
     if (m_currentTrackIndex >= m_playlist.size() - 1)
     {
+        // Die Zufallswiedergabe beendet die Liste nicht und hat Vorrang vor der Listenwiederholung: der Zufallsweg startet den nächsten Titel, sobald er gefunden ist
+        if (m_shuffleActive)
+        {
+            m_shuffleStartNow = true;
+            requestBackendStop();
+            APP_STATE.setStationSetDone(false);
+            resetRuntimePlaybackState();
+            m_playbackState = PlaybackState::STOPPED;
+            updatePlayerButtonStates();
+            m_trackFinishedProcessing = false;
+            return;
+        }
+
         if (m_repeatMode == RepeatMode::PLAYLIST)
         {
             m_currentTrackIndex = 0;
@@ -3969,6 +4006,7 @@ void SdPlayer::clearPlaylist()
     m_currentTrackIndex = 0;
     m_playlistFinished = false;
     m_repeatMode = RepeatMode::OFF;
+    stopShuffle();
     m_scrollState.scrollOffset = 0;
     m_scrollState.scrollVelocity = 0;
     m_needsPlaylistRedraw = true;
@@ -3998,6 +4036,269 @@ void SdPlayer::clearPlaylist()
 
     drawStatusText(reinterpret_cast<PGM_P>(STR(SDPlayerKey::SDPLAYER_STATUS_NO_PLAYBACK)));
     LOG_INFO("Playlist geleert.");
+}
+
+// ===================================================================
+// Zufallswiedergabe
+// ===================================================================
+
+/**
+ * @brief Schaltet die Zufallswiedergabe ein und beginnt den ersten Zufallsweg
+ */
+void SdPlayer::startShuffle()
+{
+    LOG_INFO("Zufallswiedergabe ein");
+    m_shuffleActive = true;
+    m_shuffleStartNow = true;
+    m_shuffleFailures = 0;
+    beginShuffleWalk();
+}
+
+/**
+ * @brief Schaltet die Zufallswiedergabe aus
+ */
+void SdPlayer::stopShuffle()
+{
+    if (m_shuffleActive)
+        LOG_INFO("Zufallswiedergabe aus");
+
+    m_shuffleDir.close();
+    m_shuffleActive = false;
+    m_shuffleWalking = false;
+    m_shuffleStartNow = false;
+}
+
+/**
+ * @brief Beginnt bei Bedarf einen Zufallsweg oder liest den laufenden weiter
+ */
+void SdPlayer::updateShuffle()
+{
+    if (!m_shuffleActive)
+        return;
+
+    if (m_shuffleWalking)
+    {
+        stepShuffleWalk();
+        return;
+    }
+
+    // Solange der laufende Titel der letzte der Liste ist, wird der nächste schon vor seinem Ende gesucht
+    const bool lastTrackActive = m_playbackState != PlaybackState::STOPPED && m_currentTrackIndex + 1 >= static_cast<int>(m_playlist.size());
+    if (m_shuffleStartNow || lastTrackActive)
+        beginShuffleWalk();
+}
+
+/**
+ * @brief Beginnt einen Zufallsweg in der Wurzel
+ */
+void SdPlayer::beginShuffleWalk()
+{
+    m_shuffleWalking = true;
+    m_shuffleAttempts = 0;
+    m_shuffleSpareIndex = -1;
+    openShuffleFolder("/", 0);
+}
+
+/**
+ * @brief Öffnet den nächsten Ordner des Zufallswegs
+ */
+void SdPlayer::openShuffleFolder(const char *path, uint8_t depth)
+{
+    stringutils::safeCopy(m_shufflePath, path);
+    m_shuffleDepth = depth;
+    m_shuffleRead = 0;
+    m_shuffleSeen = 0;
+    m_shuffleDir = SD.open(m_shufflePath);
+    if (!m_shuffleDir || !m_shuffleDir.isDirectory())
+    {
+        LOG_WARNING_F("Zufallswiedergabe: Ordner nicht lesbar: %s", m_shufflePath);
+        restartShuffleWalk();
+    }
+}
+
+/**
+ * @brief Liest den geöffneten Ordner im Zeitbudget weiter und würfelt dabei
+ */
+void SdPlayer::stepShuffleWalk()
+{
+    static const FileExplorerConfig filter = audioFileConfig();
+    const size_t folderLength = strcmp(m_shufflePath, "/") == 0 ? 0 : strlen(m_shufflePath);
+    const uint32_t start = micros();
+
+    do
+    {
+        File entry = m_shuffleDir.openNextFile();
+        if (!entry)
+        {
+            finishShuffleFolder();
+            return;
+        }
+
+        // name zeigt in den Eintrag und gilt nur, solange entry offen ist
+        const char *name = entry.name();
+        const char *slash = name ? strrchr(name, '/') : nullptr;
+        if (slash)
+            name = slash + 1;
+        const bool directory = entry.isDirectory();
+
+        // Wählbar sind sichtbare Einträge außer Systemordnern, Ordner bis zur tiefsten Ebene und Dateien mit abspielbarer Endung, sofern der Pfad in den Puffer passt
+        const bool eligible = name && name[0] != '\0' && (filter.showHiddenFiles || name[0] != '.') && !FileExplorer::isSystemDirectory(name) &&
+                              (directory ? m_shuffleDepth < SHUFFLE_MAX_DEPTH : filter.isExtensionAllowed(name)) &&
+                              folderLength + 1 + strlen(name) < sizeof(m_shufflePick);
+
+        // Der k-te wählbare Eintrag ersetzt den bisherigen Wurf mit Wahrscheinlichkeit 1/k, am Ordnerende hatte so jeder dieselbe Chance
+        if (eligible && random(++m_shuffleSeen) == 0)
+        {
+            if (folderLength == 0)
+                stringutils::safeFormat(m_shufflePick, "/%s", name);
+            else
+                stringutils::safeFormat(m_shufflePick, "%s/%s", m_shufflePath, name);
+            m_shufflePickIsDir = directory;
+        }
+
+        if (++m_shuffleRead >= SHUFFLE_MAX_ENTRIES)
+        {
+            finishShuffleFolder();
+            return;
+        }
+    } while (micros() - start < SHUFFLE_STEP_BUDGET_US);
+}
+
+/**
+ * @brief Steigt in den gewürfelten Ordner ab oder übernimmt den gewürfelten Titel
+ */
+void SdPlayer::finishShuffleFolder()
+{
+    m_shuffleDir.close();
+
+    if (m_shuffleSeen == 0)
+    {
+        restartShuffleWalk();
+        return;
+    }
+
+    if (m_shufflePickIsDir)
+    {
+        openShuffleFolder(m_shufflePick, static_cast<uint8_t>(m_shuffleDepth + 1));
+        return;
+    }
+
+    const int listed = findInPlaylist(m_shufflePick);
+    if (listed < 0)
+    {
+        m_shuffleWalking = false;
+        appendShuffleTrack(-1);
+        return;
+    }
+
+    // Ein schon gelisteter Titel ist nur Ersatz, falls die weiteren Versuche nichts Neues finden. Der laufende Titel scheidet aus.
+    if (listed != m_currentTrackIndex || m_playbackState == PlaybackState::STOPPED)
+        m_shuffleSpareIndex = listed;
+    restartShuffleWalk();
+}
+
+/**
+ * @brief Beginnt den Zufallsweg neu oder beendet ihn nach SHUFFLE_MAX_ATTEMPTS Versuchen
+ */
+void SdPlayer::restartShuffleWalk()
+{
+    m_shuffleDir.close();
+
+    if (++m_shuffleAttempts < SHUFFLE_MAX_ATTEMPTS)
+    {
+        openShuffleFolder("/", 0);
+        return;
+    }
+
+    m_shuffleWalking = false;
+    if (m_shuffleSpareIndex >= 0)
+    {
+        appendShuffleTrack(m_shuffleSpareIndex);
+        return;
+    }
+
+    LOG_WARNING("Zufallswiedergabe: kein Titel gefunden");
+    const bool idle = m_playbackState == PlaybackState::STOPPED;
+    stopShuffle();
+    if (idle)
+        drawStatusText(reinterpret_cast<PGM_P>(STR(SDPlayerKey::SDPLAYER_PLAYLIST_EMPTY)));
+}
+
+/**
+ * @brief Hängt den gefundenen Titel an die Playlist und startet ihn bei Bedarf
+ */
+void SdPlayer::appendShuffleTrack(int spareIndex)
+{
+    FileResult track{};
+    int removeIndex = spareIndex;
+    if (spareIndex >= 0)
+    {
+        track = m_playlist[spareIndex];
+    }
+    else
+    {
+        stringutils::safeCopy(track.path, m_shufflePick);
+        if (m_playlist.size() >= SHUFFLE_PLAYLIST_LIMIT)
+            removeIndex = m_currentTrackIndex == 0 ? 1 : 0;
+    }
+
+    if (removeIndex >= 0)
+    {
+        m_playlist.erase(m_playlist.begin() + removeIndex);
+        if (removeIndex < static_cast<int>(m_playedTracks.size()))
+            m_playedTracks.erase(m_playedTracks.begin() + removeIndex);
+        if (removeIndex < m_currentTrackIndex)
+            m_currentTrackIndex--;
+    }
+
+    m_playlist.push_back(track);
+    m_playedTracks.resize(m_playlist.size(), false);
+    m_needsPlaylistRedraw = true;
+    m_needsDetailsRedraw = true;
+    LOG_INFO_F("Zufallswiedergabe: %s", track.path);
+
+    if (m_shuffleStartNow)
+    {
+        m_currentTrackIndex = static_cast<int>(m_playlist.size()) - 1;
+        m_playlistFinished = false;
+        playCurrentTrack();
+    }
+}
+
+/**
+ * @brief Springt über einen nicht abspielbaren Titel oder beendet die Zufallswiedergabe nach zu vielen in Folge
+ */
+void SdPlayer::skipFailedShuffle()
+{
+    if (++m_shuffleFailures >= SHUFFLE_MAX_FAILURES)
+    {
+        LOG_WARNING_F("Zufallswiedergabe beendet: %d Titel in Folge nicht abspielbar", m_shuffleFailures);
+        stopShuffle();
+        return;
+    }
+
+    if (m_currentTrackIndex + 1 < static_cast<int>(m_playlist.size()))
+    {
+        m_currentTrackIndex++;
+        playCurrentTrack();
+    }
+    else
+    {
+        m_shuffleStartNow = true;
+    }
+}
+
+/**
+ * @brief Zieht die Farbe der Zufallstaste dem Zustand nach
+ */
+void SdPlayer::updateShuffleButton()
+{
+    if (m_shuffleButtonLit == m_shuffleActive)
+        return;
+
+    m_shuffleButtonLit = m_shuffleActive;
+    m_controlButtons[SHUFFLE_BUTTON].setLabelText(m_shuffleActive ? "^SHUFFLE:32:FD20^" : "^SHUFFLE:32:5370^");
+    m_controlButtons[SHUFFLE_BUTTON].drawButton(m_wasPressed[SHUFFLE_BUTTON]);
 }
 
 // ===================================================================
@@ -4126,10 +4427,10 @@ void SdPlayer::handleButtons()
     constexpr unsigned long HOME_HOLD_MS = 800; ///< Haltezeit bis zum Öffnen des Schlaftimers
 
     // Wenn nichts berührt und keine Buttons gedrückt waren
-    if (!m_touched && !m_wasPressed[0] && !m_wasPressed[1] && !m_wasPressed[2] && !m_wasPressed[3])
+    if (!m_touched && !m_wasPressed[0] && !m_wasPressed[1] && !m_wasPressed[2] && !m_wasPressed[3] && !m_wasPressed[SHUFFLE_BUTTON])
         return;
 
-    for (int i = 0; i < 4; i++)
+    for (int i = 0; i < CONTROL_BUTTON_COUNT; i++)
     {
         bool isPressed = m_touched && m_controlButtons[i].contains(m_touchX, m_touchY);
         m_controlButtons[i].press(isPressed);
@@ -4156,9 +4457,8 @@ void SdPlayer::handleButtons()
             // FileExplorer
             if (i == 0)
             {
-                FileExplorerConfig config;
+                FileExplorerConfig config = audioFileConfig();
                 config.title = reinterpret_cast<PGM_P>(STR(SDPlayerKey::FILEEXPLORER_TITLE));
-                config.setExtensions({".mp3", ".aac", ".flac", ".m4a", ".ogg", ".wav"});
 
                 m_explorer->setBounds((m_tft->width() - 550) / 2, (m_tft->height() - 350) / 2, 550, 350);
 
@@ -4270,6 +4570,15 @@ void SdPlayer::handleButtons()
                         APP_STATE.setBlockGFX(false); });
 
                 m_sleepDlg->start();
+            }
+
+            // Zufallswiedergabe ein oder aus
+            if (i == SHUFFLE_BUTTON)
+            {
+                if (m_shuffleActive)
+                    stopShuffle();
+                else
+                    startShuffle();
             }
         }
     }
@@ -4464,6 +4773,7 @@ void SdPlayer::handlePlayerButtons()
             if (i == 3)
             { // Stop
                 m_repeatMode = RepeatMode::OFF;
+                stopShuffle();
                 requestBackendStop();
                 resetRuntimePlaybackState();
                 clearDisplayedMetadata(false);
@@ -4611,6 +4921,9 @@ void SdPlayer::updateAudioStatus()
         // Playback-Start-Timeout zurücksetzen
         m_waitingForPlaybackStart = false;
 
+        // Ein laufender Titel beendet eine Folge nicht abspielbarer Titel der Zufallswiedergabe
+        m_shuffleFailures = 0;
+
         // CurrentTime aktualisieren
         m_audioStatus.currentTime = m_audio->getAudioCurrentTime();
 
@@ -4728,9 +5041,13 @@ void SdPlayer::updateAudioStatus()
 
                 LOG_ERROR_F("Playback-Start fehlgeschlagen (Timeout nach %u ms)", elapsed);
 
-                // Fehlerhaft gestarteten Track nicht als abgespielt markieren
+                // Fehlerhaft gestarteten Track nicht als abgespielt markieren, die Zufallswiedergabe springt über ihn
                 if (!m_playlistFinished)
+                {
                     finalizeCurrentTrack(TrackFinishType::ABORTED, false);
+                    if (m_shuffleActive)
+                        skipFailedShuffle();
+                }
             }
             // Sonst weiter warten (Audio startet evtl. noch)
             return;
@@ -4773,6 +5090,17 @@ void SdPlayer::drawAnalogClock(bool init, int32_t x, int32_t y, int remainingMin
         return;
     }
 
+    // Die Digitaluhr reicht über die Fläche hinaus, die beim Umschalten auf das Goniometer gelöscht wird. Der Rest ihrer Sleep-Timer-Anzeige rechts davon wird hier einmal gelöscht.
+    if (m_digitalClockShown && !APP_STATE.getBlockGFX())
+    {
+        constexpr int GONIO_END_X = 505;         ///< Erste Spalte rechts neben Goniometer und Pegelanzeige
+        constexpr int DIGITAL_CLOCK_END_X = 525; ///< Erste Spalte rechts neben der Digitaluhr
+        constexpr int DIGITAL_CLOCK_Y = 435;     ///< Oberkante der Digitaluhr
+        constexpr int DIGITAL_CLOCK_H = 45;      ///< Höhe der Digitaluhr
+        m_tft->fillRect(GONIO_END_X, DIGITAL_CLOCK_Y, DIGITAL_CLOCK_END_X - GONIO_END_X, DIGITAL_CLOCK_H, TFT_BLACK);
+        m_digitalClockShown = false;
+    }
+
     // Rendering an Clocks-Klasse delegieren
     Clocks::drawAnalogClock(m_sprRetroAnalogClock, m_rtc, m_lastDrawnSecond, x, y, remainingMinutes, remainingSeconds);
 }
@@ -4780,12 +5108,12 @@ void SdPlayer::drawAnalogClock(bool init, int32_t x, int32_t y, int remainingMin
 /**
  * @brief Digitale Uhr mit Timer
  */
-void SdPlayer::drawDigitalClock(bool init, int32_t x, int32_t y, int remainingMinutes, int remainingSeconds)
+void SdPlayer::drawDigitalClock(bool init, int32_t x, int32_t y, int remainingMinutes, int remainingSeconds, int totalSeconds)
 {
     // Sprite-Initialisierung
     if (init)
     {
-        if (!m_tft->safeCreateSprite(m_sprRetroDigitalClock, 150, 45))
+        if (!m_tft->safeCreateSprite(m_sprRetroDigitalClock, 170, 45))
         {
             LOG_ERROR("Konnte m_sprRetroDigitalClock Sprite nicht erstellen!");
             return;
@@ -4798,5 +5126,6 @@ void SdPlayer::drawDigitalClock(bool init, int32_t x, int32_t y, int remainingMi
     }
 
     // Rendering an Clocks-Klasse delegieren
-    Clocks::drawDigitalClock(m_sprRetroDigitalClock, m_rtc, m_lastDrawnSecond, x, y, remainingMinutes, remainingSeconds);
+    m_digitalClockShown = true;
+    Clocks::drawDigitalClock(m_sprRetroDigitalClock, m_rtc, m_lastDrawnSecond, x, y, remainingMinutes, remainingSeconds, totalSeconds);
 }

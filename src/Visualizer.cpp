@@ -2361,13 +2361,14 @@ void Visualizer::drawGonioStaticElements(Gfx_Sprite *spr, const GonioConfig &cfg
     spr->drawLine(crossPad, crossPad, crossEnd, crossEnd, 0x2104);
     spr->drawLine(crossEnd, crossPad, crossPad, crossEnd, 0x2104);
 
-    // Unterbrochene Balken
+    // Die unterbrochenen Balken liegen mittig auf cfg.center, dem Ruhepunkt der Punktwolke und dem Schnittpunkt der Diagonalen. Die Striche laufen im Raster von der Mitte aus, damit die freie Mitte beidseitig gleich lang ist.
+    constexpr int16_t DASH_STEP = 5;
     const int16_t midStart = cfg.size * 57 / 126;
     const int16_t midEnd = cfg.size * 69 / 126;
-    const int16_t barPos = cfg.size * 61 / 126;
     const int16_t barLen = cfg.size * 3 / 126;
+    const int16_t barPos = cfg.center - barLen / 2;
 
-    for (int16_t i = 0; i < cfg.size; i += 5)
+    for (int16_t i = cfg.center % DASH_STEP; i < cfg.size; i += DASH_STEP)
     {
         if (i < midStart || i > midEnd)
         {
@@ -2381,15 +2382,22 @@ void Visualizer::drawGonioStaticElements(Gfx_Sprite *spr, const GonioConfig &cfg
     const int16_t labelTop = cfg.size * 12 / 126;
     const int16_t labelMidY = cfg.size * 5 / 126;
     spr->drawString("L", cfg.size * 14 / 126, labelTop);
-    spr->drawString("M", cfg.center - 5, labelMidY);
     spr->drawString("R", cfg.size * 107 / 126, labelTop);
 
     // Korrelationswerte -1 / 0 / +1
     spr->setTextColor(Theme::ColorAmber, Theme::ColorMainBackGround);
     const int16_t labelBottom = (cfg.size * 107 / 126) - 2;
     spr->drawString("-1", cfg.size * 5 / 126, labelBottom);
-    spr->drawString("0", cfg.corrCenter - 3, labelBottom);
     spr->drawString("+1", (cfg.size * 107 / 126) - 1, labelBottom);
+
+    // M und 0 gehören zur senkrechten Achse und stehen mittig über cfg.center und cfg.corrCenter, die beide auf derselben Spalte liegen. Ihre Glyphen sind gerade breit und können nicht genau mittig über einer einzelnen Pixelspalte stehen, deshalb stehen sie 1 px rechts der rechnerischen Mitte.
+    constexpr int16_t AXIS_LABEL_DX = 1;
+    spr->setTextDatum(textdatum_t::top_center);
+    spr->setTextColor(Theme::ColorMainText, Theme::ColorMainBackGround);
+    spr->drawString("M", cfg.center + AXIS_LABEL_DX, labelMidY);
+    spr->setTextColor(Theme::ColorAmber, Theme::ColorMainBackGround);
+    spr->drawString("0", cfg.corrCenter + AXIS_LABEL_DX, labelBottom);
+    spr->setTextDatum(textdatum_t::top_left);
 
     // Korrelationsbalken (Hintergrund + Mittelmarke)
     const int16_t barX = cfg.size * 5 / 126;

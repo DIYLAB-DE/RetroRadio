@@ -130,6 +130,19 @@ public:
     void drawSmoothCircle(int xc, int yc, float r, float thickness, uint16_t color = 0xFFFF, uint16_t bg = 0x0000);
 
     /**
+     * @brief Zeichnet eine geglättete Linie mit runden Enden zwischen Punkten mit Bruchteilkoordinaten in den Sprite.
+     * @param x0 X-Koordinate des Startpunkts in Pixeln
+     * @param y0 Y-Koordinate des Startpunkts in Pixeln
+     * @param x1 X-Koordinate des Endpunkts in Pixeln
+     * @param y1 Y-Koordinate des Endpunkts in Pixeln
+     * @param r Radius der Linie in Pixeln, die Linie wird samt runder Enden doppelt so breit
+     * @param color Farbe der Linie im RGB565-Format
+     *
+     * drawWideLine nimmt nur ganze Pixel. Auf ganze Pixel gerundete Endpunkte verschieben kleine Formen sichtbar, hier bleiben sie ungerundet. Die halbe Deckung der runden Spitze liegt genau r Pixel hinter dem Endpunkt.
+     */
+    void drawWideLineSubpixel(float x0, float y0, float x1, float y1, float r, uint16_t color);
+
+    /**
      * @brief Zeichnet eine geglättete Ellipse in den Sprite.
      * @param xc X-Koordinate des Ellipsenmittelpunkts in Pixeln
      * @param yc Y-Koordinate des Ellipsenmittelpunkts in Pixeln

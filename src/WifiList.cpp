@@ -561,7 +561,8 @@ int WifiList::getIndexFromTouch(int touch_y) {
     int list_y = m_posY + LABEL_HEIGHT + UIConfig::PADDING;
     int relative_y = touch_y - list_y;
 
-    if (relative_y < 0 || relative_y >= m_listAreaHeight) {
+    // Unter der letzten gezeichneten Zeile bleibt ein Rest der Listenfläche frei, ein Tipp dorthin darf keine unsichtbare Zeile wählen.
+    if (relative_y < 0 || relative_y >= m_maxVisibleItems * UIConfig::ITEM_HEIGHT) {
         return -1;
     }
 

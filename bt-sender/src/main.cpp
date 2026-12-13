@@ -33,7 +33,7 @@
 #define BT_GIT_STAND "" ///< git_stand.py setzt „+“ und den Git-Commit des Builds, ohne das Skript bleibt der Stand ohne Commit
 #endif
 
-#define BT_FIRMWARE "V24" BT_GIT_STAND ///< Firmwarestand: Nummer, „+“ und Git-Commit
+#define BT_FIRMWARE "2.5" BT_GIT_STAND ///< Firmwarestand: Nummer mit Punkt ohne „v“, dahinter „+“ und Git-Commit. Das Radio zeigt ihn mit vorangestelltem „v“
 
 namespace
 {
@@ -573,7 +573,7 @@ namespace
     bool s_started = false;                     ///< Startablauf nach s_stackReady erledigt, nur in loop()
     bool s_startupPending = false;              ///< Nach dem Start steht die Anwahl des gespeicherten Geräts noch aus, nur in loop()
     uint32_t s_startupDueMs = 0;                ///< millis(), ab dem der Pico das gespeicherte Gerät selbst anwählt. Nur in loop()
-    bool s_listenAllowed = true;                ///< Der Pico darf ansprechbar sein, TRENNE nimmt das bis zum nächsten VERBINDE oder Neustart zurück, nur in loop()
+    bool s_listenAllowed = true;                ///< Der Pico darf ansprechbar sein und im Zustand STILL eingehende Verbindungen übernehmen, TRENNE und VERGISS nehmen das bis zum nächsten VERBINDE oder Neustart zurück, nur in loop()
     bool s_connectable = false;                 ///< Zuletzt eingestellte Ansprechbarkeit, connect_to() der Bibliothek schaltet sie selbst aus, nur in loop()
     bool s_volumePending = false;               ///< s_deviceVolume per AVRCP senden, frühestens AvrcpDelayMs nach der Verbindung. Nur in loop()
     uint8_t s_deviceVolume = DefaultDeviceVolume; ///< Gerätelautstärke 0..127 für die nächste Verbindung und das Radio, nur in loop() und setup()
@@ -1683,7 +1683,7 @@ namespace
             sendLine("FEHLER SPEICHER");
     }
 
-    /** @brief Wertet einen A2DP-Verbindungszustand aus. Eine Verbindung im Zustand STILL vom gespeicherten Gerät oder vom zuletzt angewählten Gerät (Pico ansprechbar bzw. verspätet zustande gekommen) wird übernommen, im Zustand VERBINDET nur die der angewählten Gegenstelle. Jede andere wird sofort wieder getrennt. Eine Trennmeldung zählt nur mit der Adresse der Gegenstelle, Bluedroid meldet auch abgewiesene fremde Geräte als getrennt. @param address Adresse der Gegenstelle aus der Meldung. */
+    /** @brief Wertet einen A2DP-Verbindungszustand aus. Eine Verbindung im Zustand STILL vom gespeicherten Gerät oder vom zuletzt angewählten Gerät (Pico ansprechbar bzw. verspätet zustande gekommen) wird übernommen, nach TRENNE oder VERGISS erst wieder ab dem nächsten VERBINDE oder Neustart. Im Zustand VERBINDET wird nur die der angewählten Gegenstelle übernommen. Jede andere wird sofort wieder getrennt. Eine Trennmeldung zählt nur mit der Adresse der Gegenstelle, Bluedroid meldet auch abgewiesene fremde Geräte als getrennt. @param address Adresse der Gegenstelle aus der Meldung. */
     void handleConnection(esp_a2d_connection_state_t state, const uint8_t *address)
     {
         char addressText[AddressTextSize];
@@ -1692,7 +1692,7 @@ namespace
         if (state == ESP_A2D_CONNECTION_STATE_CONNECTED)
         {
             const bool stored = s_storedValid && memcmp(address, s_storedAddress, ESP_BD_ADDR_LEN) == 0;
-            if (s_state == LinkState::Idle && (stored || memcmp(address, s_peer, ESP_BD_ADDR_LEN) == 0))
+            if (s_state == LinkState::Idle && s_listenAllowed && (stored || memcmp(address, s_peer, ESP_BD_ADDR_LEN) == 0))
             {
                 log_i("VERBINDUNG eingehend von %s, %s", addressText, stored ? "gespeichertes Gerät" : "zuletzt angewähltes Gerät");
                 s_startupPending = false;

@@ -32,7 +32,6 @@
 #include "StringUtils.h"    // sichere String-Helfer
 #include "Symbols.h"        // Symbole
 #include "Tools.h"          // Hilfsfunktionen und Utility-Methoden
-#include "WifiList.h"       // modales Fenster mit verfügbaren WiFi-Netzen
 #include "WifiManager.h"    // WLAN-Verwaltung und -Konfiguration
 #include "StationManager.h" // Verwaltung der Radiostationen
 
@@ -42,7 +41,6 @@
 
 LGFX tft;
 Symbols symbols(&tft);
-WifiList wifiList(&tft);
 Keyboard keyboard(&tft);
 AsyncWebServer server(80);
 WifiManager wifiManager;

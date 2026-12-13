@@ -51,10 +51,10 @@ int RetroRadio::m_sleepValues[] = {5, 15, 25, 45, 60, 0};
 
 // Button-Definitionen: Favoriten, Zurück, Vor, Reset, Sleep Timer
 const Buttons RetroRadio::m_buttonDefs[] = {
-    {nullptr, 513, 435, 45, 45, 4, 0x39E8, TFT_BLACK, TFT_DARKGREY, "^STAR:32:FC60^", nullptr}, // Favoriten
-    {nullptr, 568, 435, 45, 45, 4, 0x39E8, TFT_BLACK, TFT_DARKGREY, "^BCKW:32:5370^", nullptr}, // Zurück
-    {nullptr, 623, 435, 45, 45, 4, 0x39E8, TFT_BLACK, TFT_DARKGREY, "^FORW:32:5370^", nullptr}, // Vor
-    {nullptr, 678, 435, 67, 45, 4, 0x39E8, TFT_BLACK, TFT_DARKGREY, "reset", nullptr},          // Reset
+    {nullptr, 535, 435, 45, 45, 4, 0x39E8, TFT_BLACK, TFT_DARKGREY, "^STAR:32:FC60^", nullptr},  // Favoriten
+    {nullptr, 590, 435, 45, 45, 4, 0x39E8, TFT_BLACK, TFT_DARKGREY, "^BCKW:32:5370^", nullptr},  // Zurück
+    {nullptr, 645, 435, 45, 45, 4, 0x39E8, TFT_BLACK, TFT_DARKGREY, "^FORW:32:5370^", nullptr},  // Vor
+    {nullptr, 700, 435, 45, 45, 4, 0x39E8, TFT_BLACK, TFT_DARKGREY, "^RESET:32:5370^", nullptr}, // Reset
     {nullptr, 755, 435, 45, 45, 4, 0x39E8, TFT_BLACK, TFT_DARKGREY, Button::HOME_LABEL, nullptr} // Hauptmenü/Sleep-Timer
 };
 
@@ -459,7 +459,7 @@ void RetroRadio::draw()
         m_sleepDlg->getRemainingTime(remaining, seconds);
         (m_visualizer.getMode() == VisMode::VIS_GONIO)
             ? drawAnalogClock(false, RRLayout::Clock::ANALOG_X, RRLayout::Clock::ANALOG_Y, remaining, seconds)
-            : drawDigitalClock(false, RRLayout::Clock::DIGITAL_X, RRLayout::Clock::DIGITAL_Y, remaining, seconds);
+            : drawDigitalClock(false, RRLayout::Clock::DIGITAL_X, RRLayout::Clock::DIGITAL_Y, remaining, seconds, m_sleepDlg->getTotalSeconds());
     }
     else
     {
@@ -1232,7 +1232,6 @@ void RetroRadio::updateCodecIndicator()
         constexpr int BADGE_HEIGHT = 18;          ///< Höhe des farbigen Codec-Felds
         constexpr int BADGE_PADDING = 8;          ///< Gesamter horizontaler Innenabstand
         constexpr uint16_t COLOR_AAC = 0x7BEF;    ///< Farbe für AAC
-        constexpr uint16_t COLOR_WAV = 0xFD20;    ///< Farbe für WAV
         uint16_t badgeColor = TFT_DARKGREY;
         if (strcmp(m_codecName, "MP3") == 0)
             badgeColor = RRColors::ACCENT;
@@ -1241,7 +1240,7 @@ void RetroRadio::updateCodecIndicator()
         else if (strcmp(m_codecName, "AAC") == 0)
             badgeColor = COLOR_AAC;
         else if (strcmp(m_codecName, "WAV") == 0)
-            badgeColor = COLOR_WAV;
+            badgeColor = RetroColors::Coral;
         else if (strcmp(m_codecName, "VORBIS") == 0)
             badgeColor = TFT_MAGENTA;
 
@@ -2047,6 +2046,13 @@ void RetroRadio::drawAnalogClock(bool init, int32_t x, int32_t y, int remainingM
         return;
     }
 
+    // Die Digitaluhr reicht über die Fläche hinaus, die beim Umschalten auf das Goniometer gelöscht wird. Der Rest ihrer Sleep-Timer-Anzeige rechts davon wird hier einmal gelöscht.
+    if (m_digitalClockShown && !APP_STATE.getBlockGFX())
+    {
+        m_tft->fillRect(RRLayout::Clock::GONIO_END_X, RRLayout::Clock::DIGITAL_Y, RRLayout::Clock::DIGITAL_X + RRLayout::Clock::DIGITAL_WIDTH - RRLayout::Clock::GONIO_END_X, RRLayout::Clock::DIGITAL_HEIGHT, TFT_BLACK);
+        m_digitalClockShown = false;
+    }
+
     // Rendering delegieren
     Clocks::drawAnalogClock(m_sprRetroAnalogClock, m_rtc, m_lastDrawnSecond, x, y, remainingMinutes, remainingSeconds);
 }
@@ -2054,7 +2060,7 @@ void RetroRadio::drawAnalogClock(bool init, int32_t x, int32_t y, int remainingM
 /**
  * @brief Digitale Uhr mit Timer
  */
-void RetroRadio::drawDigitalClock(bool init, int32_t x, int32_t y, int remainingMinutes, int remainingSeconds)
+void RetroRadio::drawDigitalClock(bool init, int32_t x, int32_t y, int remainingMinutes, int remainingSeconds, int totalSeconds)
 {
     // Sprite-Initialisierung (modulspezifisch)
     if (init)
@@ -2072,5 +2078,6 @@ void RetroRadio::drawDigitalClock(bool init, int32_t x, int32_t y, int remaining
     }
 
     // Rendering delegieren
-    Clocks::drawDigitalClock(m_sprRetroDigitalClock, m_rtc, m_lastDrawnSecond, x, y, remainingMinutes, remainingSeconds);
+    m_digitalClockShown = true;
+    Clocks::drawDigitalClock(m_sprRetroDigitalClock, m_rtc, m_lastDrawnSecond, x, y, remainingMinutes, remainingSeconds, totalSeconds);
 }

@@ -1580,6 +1580,14 @@ void Gfx_Sprite::drawSmoothCircle(int xc, int yc, float r, float thickness, uint
 }
 
 /**
+ * @brief Zeichnet eine geglättete Linie mit runden Enden und ungerundeten Endpunkten innerhalb eines Sprites
+ */
+void Gfx_Sprite::drawWideLineSubpixel(float x0, float y0, float x1, float y1, float r, uint16_t color)
+{
+    draw_wedgeline(x0, y0, x1, y1, r, r, lgfx::convert_to_rgb888(color));
+}
+
+/**
  * @brief Zeichnet eine geglättete Ellipsen-Outline mit variablem Radius, Dicke und Farbe
  */
 void LGFX::drawSmoothEllipse(int xc, int yc, float rx, float ry, float thickness, uint16_t color, uint16_t bg)

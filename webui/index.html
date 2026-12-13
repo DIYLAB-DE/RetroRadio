@@ -823,10 +823,10 @@ DISCLAIMER THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, 
       text-decoration: underline;
     }
 
-    /* Scroll-nach-oben-Button */
+    /* Scroll-nach-oben-Button. Er liegt über der 47 px hohen Fußzeile, sonst verdeckt er am Seitenende deren Link. */
     #scrolltop {
       position: fixed;
-      bottom: 20px;
+      bottom: 55px;
       right: 30px;
       padding: 30px;
       background-color: rgba(0, 0, 0, 0.4);
@@ -842,6 +842,13 @@ DISCLAIMER THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, 
 
     #scrolltop:hover {
       background-color: #555;
+    }
+
+    /* In schmalen Fenstern läge der Scroll-nach-oben-Button sonst auf den Tasten des letzten Abschnitts */
+    @media (max-width: 600px) {
+      #screenshot {
+        padding-bottom: 80px;
+      }
     }
 
     /* Dateimanager */

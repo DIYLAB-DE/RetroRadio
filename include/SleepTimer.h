@@ -134,6 +134,12 @@ public:
      */
     void getRemainingTime(int &minutes, int &seconds) const;
 
+    /**
+     * @brief Gibt die gewählte Dauer des laufenden Sleep-Timers zurück
+     * @return Dauer in Sekunden, 0 ohne laufenden Timer
+     */
+    int getTotalSeconds() const;
+
 private:
     /**
      * @brief UI-Konfiguration und Layout-Konstanten

@@ -161,7 +161,7 @@ namespace
     const char DE_NEWS_SAVED_MSG[] PROGMEM = "Die Filter für die Nachrichten wurden gespeichert.";
 
     const char DE_WEATHER_TITLE[] PROGMEM = "Wetter";
-    const char DE_WEATHER_SUBTITLE[] PROGMEM = "Standort über Postleitzahl, Daten von Open-Meteo und OpenStreetMap";
+    const char DE_WEATHER_SUBTITLE[] PROGMEM = "Postleitzahl, Daten von Open-Meteo und OpenStreetMap";
     const char DE_WEATHER_PLZ_LABEL[] PROGMEM = "Postleitzahl";
     const char DE_WEATHER_LOCATION_LABEL[] PROGMEM = "Ort";
     const char DE_WEATHER_COORDS_LABEL[] PROGMEM = "Koordinaten";
@@ -318,6 +318,7 @@ namespace
     const char DE_BT_HINT_BUSY[] PROGMEM = "Gerade beschäftigt, bitte noch einmal versuchen.";
     const char DE_BT_FORGET_TITLE[] PROGMEM = "Gerät vergessen";
     const char DE_BT_FORGET_MSG[] PROGMEM = "Das Radio verbindet sich danach nicht mehr mit diesem Gerät.";
+    const char DE_BT_FIRMWARE_FMT[] PROGMEM = "Bluetooth-Sender {0}";
 
     // ===================================================================
     // PROGMEM-Literale (Englisch, britisch)
@@ -475,7 +476,7 @@ namespace
     const char EN_NEWS_SAVED_MSG[] PROGMEM = "The news filters have been saved.";
 
     const char EN_WEATHER_TITLE[] PROGMEM = "Weather";
-    const char EN_WEATHER_SUBTITLE[] PROGMEM = "Location via postal code, data by Open-Meteo and OpenStreetMap";
+    const char EN_WEATHER_SUBTITLE[] PROGMEM = "Postal code, data by Open-Meteo and OpenStreetMap";
     const char EN_WEATHER_PLZ_LABEL[] PROGMEM = "Postal code";
     const char EN_WEATHER_LOCATION_LABEL[] PROGMEM = "Place";
     const char EN_WEATHER_COORDS_LABEL[] PROGMEM = "Coordinates";
@@ -632,6 +633,7 @@ namespace
     const char EN_BT_HINT_BUSY[] PROGMEM = "Busy right now, please try again.";
     const char EN_BT_FORGET_TITLE[] PROGMEM = "Forget device";
     const char EN_BT_FORGET_MSG[] PROGMEM = "The radio will no longer connect to this device.";
+    const char EN_BT_FIRMWARE_FMT[] PROGMEM = "Bluetooth transmitter {0}";
 } // namespace
 
 // ===================================================================
@@ -952,6 +954,7 @@ namespace
         {DE_BT_HINT_BUSY, EN_BT_HINT_BUSY},
         {DE_BT_FORGET_TITLE, EN_BT_FORGET_TITLE},
         {DE_BT_FORGET_MSG, EN_BT_FORGET_MSG},
+        {DE_BT_FIRMWARE_FMT, EN_BT_FIRMWARE_FMT},
     };
 
     static_assert(sizeof(SETTINGS_TABLE) / sizeof(SETTINGS_TABLE[0]) == static_cast<size_t>(SettingsKey::SETTINGS_KEY_COUNT), "SETTINGS_TABLE / SettingsKey out of sync");

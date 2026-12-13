@@ -1,5 +1,6 @@
 #include "Clocks.h"
 
+#include <algorithm>
 #include <cmath>
 #include <utility>
 
@@ -149,21 +150,30 @@ void Clocks::drawAnalogClock(Gfx_Sprite *sprite, DS1307_RTC *rtc, int &lastDrawn
 /**
  * @brief Zeichnet eine digitale Uhr mit optionalem Sleep-Timer
  */
-void Clocks::drawDigitalClock(Gfx_Sprite *sprite, DS1307_RTC *rtc, int &lastDrawnSecond, int32_t x, int32_t y, int remainingMinutes, int remainingSeconds)
+void Clocks::drawDigitalClock(Gfx_Sprite *sprite, DS1307_RTC *rtc, int &lastDrawnSecond, int32_t x, int32_t y, int remainingMinutes, int remainingSeconds, int totalSeconds)
 {
     if (APP_STATE.getBlockGFX() || !sprite || !rtc)
         return;
 
     constexpr int MAX_TIMER_MINUTES = 60;
 
+    // Restzeit des Sleep-Timers
+    constexpr float TIMER_TEXT_SIZE = 0.421875f; ///< 27/64 der Font7-Größe, die Restzeit MM:SS ist damit 57 Pixel breit und ihre Ziffern 19 Pixel hoch
+    constexpr int TIMER_TRAIL = 1;               ///< Freie Spalte rechts neben der letzten Ziffer, um die der Balken kürzer ist
+    constexpr int TIMER_BAR_H = 5;               ///< Höhe des Restzeitbalkens
+    constexpr int TIMER_COLON_SIZE = 2;          ///< Kantenlänge der beiden Punkte im Doppelpunkt der Restzeit
+    constexpr int TIMER_COLON_X = 1;             ///< Abstand der Punkte vom linken Rand der Doppelpunktstelle
+    constexpr int TIMER_COLON_Y0 = 5;            ///< Oberer Punkt ab Oberkante der Restzeit
+    constexpr int TIMER_COLON_Y1 = 12;           ///< Unterer Punkt ab Oberkante der Restzeit, beide Punkte liegen gleich weit von der Ziffernmitte
+
     constexpr uint16_t COLOR_BACKGROUND = TFT_BLACK;
     constexpr uint16_t COLOR_TIMER = 0x8010;
     constexpr uint16_t COLOR_TRACK = 0x2104;
     constexpr uint16_t COLOR_TEXT = TFT_DARKGREY;
+    constexpr uint16_t COLOR_TIMER_TEXT = 0xdb9a;
 
     const int SPRITE_WIDTH = sprite->width();
     const int SPRITE_HEIGHT = sprite->height();
-    const float cx = SPRITE_WIDTH - 26;
     const float cy = SPRITE_HEIGHT / 2.0f;
 
     // Parameter-Validierung
@@ -181,6 +191,9 @@ void Clocks::drawDigitalClock(Gfx_Sprite *sprite, DS1307_RTC *rtc, int &lastDraw
         return;
 
     lastDrawnSecond = localTime.tm_sec;
+
+    // Nach dem Ende des Timers bleibt so von Balken und Restzeit nichts stehen
+    sprite->clear(COLOR_BACKGROUND);
 
     // Digitaluhr mit blinkendem Doppelpunkt
     sprite->setFont(&fonts::Font7);
@@ -207,44 +220,37 @@ void Clocks::drawDigitalClock(Gfx_Sprite *sprite, DS1307_RTC *rtc, int &lastDraw
         sprite->drawString(":", colonX, cy);
     }
 
-    // Sleep-Timer Ring-Gauge
+    // Sleep-Timer: Balken und darunter die Restzeit am rechten Rand
     if (remainingMinutes != -1)
     {
-        sprite->drawSmoothGauge(cx, cy,
-                                cy - 6.0f, 4.5f,
-                                0, 360,
-                                0, MAX_TIMER_MINUTES, remainingMinutes,
-                                COLOR_TIMER,
-                                COLOR_TRACK,
-                                true,
-                                COLOR_BACKGROUND);
+        // Bei den Textgrößen 0.75 und 27/64 reichen die Font7-Segmente von der Oberkante der Zeichenzelle bis eine Zeile über ihre Unterkante. Der Balken beginnt deshalb an der Oberkante der Uhrzelle, die Restzeit endet unten mit ihr.
+        const int clockTop = static_cast<int>(cy) - sprite->fontHeight() / 2;
+        const int clockBottom = clockTop + sprite->fontHeight();
+        sprite->setTextSize(TIMER_TEXT_SIZE);
+        const int timerWidth = sprite->textWidth("88:88");
+        const int timerX = SPRITE_WIDTH - timerWidth;
+        const int timerTop = clockBottom - sprite->fontHeight();
+        const int barWidth = timerWidth - TIMER_TRAIL;
 
-        // Statische Variablen für Font-Maße (werden nur einmal berechnet)
-        static int timer_text_max_width = 0;
-        static int timer_font_height = 0;
-        sprite->setFont(&fonts::DejaVu9);
-        sprite->setTextSize(1.0f);
+        // Der Balken ist mit der gewählten Dauer voll und bleibt bis zum Ablauf mindestens einen Pixel breit
+        const int remainingTotal = remainingMinutes * 60 + remainingSeconds;
+        const int filled = (totalSeconds > 0) ? std::min(barWidth, (barWidth * remainingTotal + totalSeconds - 1) / totalSeconds) : 0;
+        sprite->fillRect(timerX, clockTop, barWidth, TIMER_BAR_H, COLOR_TRACK);
+        sprite->fillRect(timerX, clockTop, filled, TIMER_BAR_H, COLOR_TIMER);
 
-        if (timer_text_max_width == 0)
-        {
-            timer_text_max_width = sprite->textWidth("88");
-            timer_font_height = sprite->fontHeight();
-        }
-
-        // Timer-Minuten: Gezielt den Bereich löschen, dann zeichnen
-        sprite->fillRect(SPRITE_WIDTH - timer_text_max_width, 0, timer_text_max_width, timer_font_height, COLOR_BACKGROUND);
-        char remainingMinutesBuffer[4];
-        stringutils::safeFormat(remainingMinutesBuffer, 4, "%02d", remainingMinutes);
-        sprite->setTextDatum(top_right);
-        sprite->setTextColor(0xdb9a);
-        sprite->drawString(remainingMinutesBuffer, SPRITE_WIDTH, 0);
-
-        // Timer-Sekunden: Gezielt den Bereich löschen, dann zeichnen
-        sprite->fillRect(SPRITE_WIDTH - timer_text_max_width, SPRITE_HEIGHT - timer_font_height, timer_text_max_width, timer_font_height, COLOR_BACKGROUND);
-        char remainingSecondsBuffer[4];
-        stringutils::safeFormat(remainingSecondsBuffer, 4, "%02d", remainingSeconds);
+        // "88 88" in COLOR_TRACK zeigt die inaktiven Segmente, das Leerzeichen hält die Stelle des Doppelpunkts frei
+        char remainingBuffer[8];
+        stringutils::safeFormat(remainingBuffer, sizeof(remainingBuffer), "%02d %02d", remainingMinutes, remainingSeconds);
         sprite->setTextDatum(bottom_right);
-        sprite->drawString(remainingSecondsBuffer, SPRITE_WIDTH, SPRITE_HEIGHT);
+        sprite->setTextColor(COLOR_TRACK);
+        sprite->drawString("88 88", SPRITE_WIDTH, clockBottom);
+        sprite->setTextColor(COLOR_TIMER_TEXT);
+        sprite->drawString(remainingBuffer, SPRITE_WIDTH, clockBottom);
+
+        // Font7 verkleinert die beiden Punkte des Doppelpunkts ungleich, deshalb entstehen sie hier als gleich große Quadrate
+        const int colonX = timerX + sprite->textWidth("88") + TIMER_COLON_X;
+        sprite->fillRect(colonX, timerTop + TIMER_COLON_Y0, TIMER_COLON_SIZE, TIMER_COLON_SIZE, COLOR_TIMER_TEXT);
+        sprite->fillRect(colonX, timerTop + TIMER_COLON_Y1, TIMER_COLON_SIZE, TIMER_COLON_SIZE, COLOR_TIMER_TEXT);
     }
 
     sprite->pushSprite(x, y);

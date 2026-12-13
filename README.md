@@ -10,7 +10,7 @@ RetroRadio läuft auf dem Waveshare ESP32-S3-Touch-LCD-7 mit 800 x 480 Pixeln. D
 
 > **Display beim Kauf prüfen:** Benötigt wird das [Waveshare ESP32-S3-Touch-LCD-7](https://docs.waveshare.com/ESP32-S3-Touch-LCD-7) mit **800 x 480 Pixeln** und **SKU 27078**. Das ähnlich aussehende [ESP32-S3-Touch-LCD-7B](https://docs.waveshare.com/ESP32-S3-Touch-LCD-7B) mit **1024 x 600 Pixeln** ist für RetroRadio **nicht geeignet**. Achte auf die Modellbezeichnung ohne das abschließende **B**.
 
-Der aktuelle Änderungsumfang steht unter [Änderungen](docs/Änderungen.md). Die Audiobibliothek [audio-lite v0.3.0](https://github.com/DIYLAB-DE/audio-lite/tree/v0.3.0) wird beim Build automatisch bezogen. Dafür wird Git auch bei einem als ZIP heruntergeladenen Projekt benötigt.
+Der aktuelle Änderungsumfang steht unter [Änderungen](docs/Änderungen.md). Die Audiobibliothek [audio-lite v0.5.0](https://github.com/DIYLAB-DE/audio-lite/tree/v0.5.0) wird beim Build automatisch bezogen. Dafür wird Git auch bei einem als ZIP heruntergeladenen Projekt benötigt.
 
 ## Dokumentation
 
@@ -38,7 +38,7 @@ Eine besondere Herausforderung waren die wenigen noch freien Ein- und Ausgänge 
 
 Das Internetradio zeigt die Sender auf einer nachgebildeten Analogskala mit beweglichem Zeiger. Senderspeicher erleichtern die Auswahl der Lieblingssender. Verschiedene magische Augen und Visualisierungen begleiten die Wiedergabe. Lautstärke, Balance und Klang lassen sich am Gerät einstellen.
 
-Der SD-Player spielt Musik von der eingelegten Karte. Ordnerauswahl, Playlist mit Titel- und Listenwiederholung, Coveranzeige und die Kassettenansicht mit Listenfortschritt gehören zur Bedienoberfläche. Die Lautsprecher können in den Klangeinstellungen abgeschaltet werden, der Line-Out bleibt dabei aktiv.
+Der SD-Player spielt Musik von der eingelegten Karte. Ordnerauswahl, Playlist mit Titel- und Listenwiederholung, Zufallswiedergabe über die ganze Karte, Coveranzeige und die Kassettenansicht mit Listenfortschritt gehören zur Bedienoberfläche. Die Lautsprecher können in den Klangeinstellungen abgeschaltet werden, der Line-Out bleibt dabei aktiv.
 
 Über die Weboberfläche im lokalen Netzwerk lassen sich das Radio bedienen, Sender pflegen und sortieren sowie Einstellungen bearbeiten. Zur Dateiübertragung auf die SD-Karte steht auch FTP zur Verfügung.
 

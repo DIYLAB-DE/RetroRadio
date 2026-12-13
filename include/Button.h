@@ -367,6 +367,59 @@ private:
     void drawRefreshSymbol(int16_t x, int16_t y, int16_t size, uint16_t color);
     void drawDeleteSymbol(int16_t x, int16_t y, int16_t size, uint16_t color);
     void drawHomeSymbol(int16_t x, int16_t y, int16_t size, uint16_t color);
+
+    /**
+     * @brief Zeichnet den Kreispfeil zum Zurücksetzen als Kontur nach Arrow Counter Clockwise Bold von Phosphor Icons (MIT)
+     * @param x X-Koordinate der Symbolmitte
+     * @param y Y-Koordinate der Symbolmitte
+     * @param size Bezugsgröße in Bildpunkten, die Kontur liegt in einem 32er-Raster um die Mitte
+     * @param color Farbe des Symbols
+     *
+     * Jeder Bildpunkt bekommt seine Deckung einmal aus dem kleinsten Abstand zur Mittellinie, der Bogen erscheint dadurch rund und ohne Stöße.
+     */
+    void drawResetSymbol(int16_t x, int16_t y, int16_t size, uint16_t color);
+
+    /**
+     * @brief Zeichnet den offenen Ordner als Kontur nach Folder Open Bold von Phosphor Icons (MIT)
+     * @param x X-Koordinate der Symbolmitte
+     * @param y Y-Koordinate der Symbolmitte
+     * @param size Bezugsgröße in Bildpunkten für das 32er-Raster der Kontur
+     * @param color Farbe des Symbols
+     */
+    void drawOpenFolderSymbol(int16_t x, int16_t y, int16_t size, uint16_t color);
+
+    /**
+     * @brief Zeichnet den Papierkorb als Kontur nach Trash Bold von Phosphor Icons (MIT)
+     * @param x X-Koordinate der Symbolmitte
+     * @param y Y-Koordinate der Symbolmitte
+     * @param size Bezugsgröße in Bildpunkten für das 32er-Raster der Kontur
+     * @param color Farbe des Symbols
+     */
+    void drawTrashSymbol(int16_t x, int16_t y, int16_t size, uint16_t color);
+
+    /**
+     * @brief Zeichnet die zwei gekreuzten Pfeile der Zufallswiedergabe als Kontur nach Shuffle Bold von Phosphor Icons (MIT)
+     * @param x X-Koordinate der Symbolmitte
+     * @param y Y-Koordinate der Symbolmitte
+     * @param size Bezugsgröße in Bildpunkten für das 32er-Raster der Kontur
+     * @param color Farbe des Symbols
+     *
+     * Die beiden kurzen Züge enden zwei Rastereinheiten vor der Schräge.
+     */
+    void drawShuffleSymbol(int16_t x, int16_t y, int16_t size, uint16_t color);
+
+    /**
+     * @brief Zeichnet einen Linienzug einer Phosphor-Bold-Kontur mit runden Enden und der Strichbreite von Phosphor Bold
+     * @param points Punkte im 32er-Raster relativ zur Symbolmitte, also Phosphor-Koordinate minus 128 durch 8
+     * @param count Anzahl der Punkte, unter zwei wird nichts gezeichnet
+     * @param closed true verbindet den letzten mit dem ersten Punkt
+     * @param x X-Koordinate der Symbolmitte
+     * @param y Y-Koordinate der Symbolmitte
+     * @param size Bezugsgröße in Bildpunkten für das 32er-Raster der Kontur
+     * @param color Farbe des Linienzugs
+     */
+    void drawPhosphorPath(const float (*points)[2], size_t count, bool closed, int16_t x, int16_t y, int16_t size, uint16_t color);
+
     void drawSettingsSymbol(int16_t x, int16_t y, int16_t size, uint16_t color);
     void drawBackSymbol(int16_t x, int16_t y, int16_t size, uint16_t color);
     void drawPlaySymbol(int16_t x, int16_t y, int16_t size, uint16_t color);

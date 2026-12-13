@@ -1,6 +1,7 @@
 #include "Routes.h"
 
 #include <atomic>
+#include <cerrno>
 
 #include <Arduino.h>
 #include <ArduinoJson.h>
@@ -229,6 +230,63 @@ namespace
     void requestDeferredFactoryReset()
     {
         xTaskCreate(deferredFactoryResetTask, "factory_reset", 8192, nullptr, 1, nullptr);
+    }
+
+    // ===================================================================
+    // Datei-Upload auf die SD-Karte
+    // ===================================================================
+
+    constexpr size_t UPLOAD_BLOCK_SIZE = 4 * 1024; ///< Upload-Daten werden in Blöcken dieser Größe geschrieben, so groß wie der Dateipuffer. Während ein Block geschrieben wird, ruht der Empfang, sobald das TCP-Fenster von 5760 Byte gefüllt ist, größere Blöcke verlängern den Upload deshalb deutlich
+    constexpr int UPLOAD_WRITE_RETRIES = 2;         ///< Weitere Schreibversuche je Block nach einem Schreibfehler
+
+    uint8_t *s_uploadBlock = nullptr; ///< Sammelpuffer für einen Upload-Block, beim ersten Upload angelegt und danach behalten
+
+    /**
+     * @brief Schreibt einen Upload-Block und wiederholt ihn nach einem Schreibfehler der SD-Karte
+     * @param file Geöffnete temporäre Upload-Datei, wird bei einer Wiederholung neu geöffnet
+     * @param path Pfad der temporären Datei
+     * @param data Blockdaten
+     * @param len Länge des Blocks in Bytes
+     * @param committed Bytes, die vor diesem Block bereits in der Datei stehen
+     * @param sync true schreibt die Datei danach auf die Karte zurück und prüft ihre Größe dort
+     * @return true, wenn der Block vollständig in der Datei steht
+     *
+     * Nach einem gescheiterten Schreibzugriff nimmt das Dateisystem für dieses Dateiobjekt keine Daten mehr an. Die Datei wird deshalb geschlossen und zum Anhängen neu geöffnet. Ihre Größe auf der Karte zeigt, ab welchem Byte der Block fehlt. Ein Block aus ganzen 4-KB-Einheiten umgeht den Dateipuffer, so liegen alle angenommenen Bytes bereits auf der Karte.
+     */
+    bool writeUploadBlock(File &file, const char *path, const uint8_t *data, size_t len, size_t committed, bool sync)
+    {
+        size_t done = 0;
+        for (int attempt = 0; attempt <= UPLOAD_WRITE_RETRIES; ++attempt)
+        {
+            if (attempt > 0)
+            {
+                file.close();
+                file = SD.open(path, FILE_APPEND);
+                if (!file)
+                    return false;
+                const size_t onCard = file.size();
+                if (onCard < committed || onCard > committed + len)
+                {
+                    LOG_ERROR_F("Upload: Datei hat %u Bytes, erwartet %u bis %u, Block nicht wiederholbar", (unsigned)onCard, (unsigned)committed, (unsigned)(committed + len));
+                    return false;
+                }
+                done = onCard - committed;
+            }
+
+            const uint32_t startMs = millis();
+            done += file.write(data + done, len - done);
+            bool complete = done == len;
+            if (complete && sync)
+            {
+                file.flush();
+                complete = file.size() == committed + len;
+            }
+            if (complete)
+                return true;
+
+            LOG_WARNING_F("Upload: Schreibfehler bei Byte %u nach %lu ms (errno %d), Versuch %d von %d", (unsigned)(committed + done), (unsigned long)(millis() - startMs), errno, attempt + 1, UPLOAD_WRITE_RETRIES + 1);
+        }
+        return false;
     }
 }
 
@@ -2151,6 +2209,7 @@ void setupRoutes(AsyncWebServer &server, LGFX &tft, StationManager &stationManag
             static String finalFilePath;
             static size_t expectedSize = 0;
             static size_t bytesWritten = 0;
+            static size_t blockFill = 0;
 
             // Upload-Start
             if (index == 0)
@@ -2158,6 +2217,7 @@ void setupRoutes(AsyncWebServer &server, LGFX &tft, StationManager &stationManag
                 s_fileUploadAllowed = true;
                 s_fileUploadFailed = false;
                 bytesWritten = 0;
+                blockFill = 0;
 
                 // Pfad aus URL-Query-Parameter holen
                 String path = "/";
@@ -2195,6 +2255,21 @@ void setupRoutes(AsyncWebServer &server, LGFX &tft, StationManager &stationManag
                     LOG_WARNING_F("Alte temporäre Datei gelöscht: %s", tmpFilePath.c_str());
                 }
 
+                if (!s_uploadBlock)
+                {
+                    void *mem = heap_caps_malloc(UPLOAD_BLOCK_SIZE, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
+                    if (!mem)
+                        mem = malloc(UPLOAD_BLOCK_SIZE);
+                    s_uploadBlock = static_cast<uint8_t *>(mem);
+                }
+                if (!s_uploadBlock)
+                {
+                    LOG_ERROR("Upload: Sammelpuffer konnte nicht angelegt werden");
+                    s_fileUploadFailed = true;
+                    uploadFile = File();
+                    return;
+                }
+
                 // Öffne temporäre Datei zum Schreiben; die Antwort sendet erst der Request-Handler nach dem letzten Datenblock
                 uploadFile = SD.open(tmpFilePath, FILE_WRITE);
                 if (!uploadFile)
@@ -2205,16 +2280,28 @@ void setupRoutes(AsyncWebServer &server, LGFX &tft, StationManager &stationManag
                 }
             }
 
-            // Daten schreiben
-            if (uploadFile && len)
+            // Daten sammeln und blockweise schreiben
+            size_t offset = 0;
+            while (uploadFile && offset < len)
             {
-                size_t written = uploadFile.write(data, len);
-                bytesWritten += written;
+                const size_t space = UPLOAD_BLOCK_SIZE - blockFill;
+                const size_t take = (len - offset < space) ? len - offset : space;
+                memcpy(s_uploadBlock + blockFill, data + offset, take);
+                blockFill += take;
+                offset += take;
 
-                if (written != len)
+                if (blockFill == UPLOAD_BLOCK_SIZE)
                 {
-                    LOG_ERROR_F("Schreibfehler: Nur %d von %d Bytes geschrieben (gesamt bisher: %d)", written, len, bytesWritten);
-                    s_fileUploadFailed = true;
+                    if (!writeUploadBlock(uploadFile, tmpFilePath.c_str(), s_uploadBlock, blockFill, bytesWritten, false))
+                    {
+                        LOG_ERROR_F("Schreibfehler: Upload bei Byte %u abgebrochen: %s", (unsigned)bytesWritten, tmpFilePath.c_str());
+                        uploadFile.close();
+                        SD.remove(tmpFilePath);
+                        s_fileUploadFailed = true;
+                        break;
+                    }
+                    bytesWritten += blockFill;
+                    blockFill = 0;
                 }
             }
 
@@ -2223,11 +2310,18 @@ void setupRoutes(AsyncWebServer &server, LGFX &tft, StationManager &stationManag
             {
                 if (uploadFile)
                 {
+                    // Letzten Teilblock schreiben und die Dateigröße auf der Karte prüfen
+                    const bool lastBlockOk = writeUploadBlock(uploadFile, tmpFilePath.c_str(), s_uploadBlock, blockFill, bytesWritten, true);
+                    if (lastBlockOk)
+                        bytesWritten += blockFill;
+                    else
+                        LOG_ERROR_F("Schreibfehler: Letzter Block ab Byte %u nicht geschrieben: %s", (unsigned)bytesWritten, tmpFilePath.c_str());
+                    blockFill = 0;
                     uploadFile.close();
 
                     // Integritätsprüfung: Geschriebene Bytes mit erwarteter Größe vergleichen
                     size_t actualSize = bytesWritten;
-                    bool sizeValid = (expectedSize == 0) || (actualSize == expectedSize);
+                    bool sizeValid = lastBlockOk && ((expectedSize == 0) || (actualSize == expectedSize));
 
                     if (sizeValid)
                     {

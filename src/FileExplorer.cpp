@@ -5,6 +5,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <limits>
 
 // Theme
 #include "Theme.h"
@@ -44,6 +45,7 @@ namespace
     constexpr unsigned long SHORT_TAP_THRESHOLD_MS = 400;  ///< Maximale Dauer für kurzen Tap
     constexpr unsigned long LONG_PRESS_THRESHOLD_MS = 500; ///< Dauer für Long-Press Erkennung
     constexpr int DRAG_THRESHOLD_PX = 10;                  ///< Mindestbewegung für Drag-Erkennung
+    constexpr int TAP_NO_ROW = std::numeric_limits<int>::max(); ///< Tap-Kandidat ohne Zeile: wählt nichts, Ziehen bleibt möglich
 
     // Scroll-Physik
     constexpr float DRAG_SCROLL_MULTIPLIER = 1.3f; ///< Multiplikator für Scroll-Geschwindigkeit beim Draggen
@@ -126,11 +128,15 @@ void FileExplorer::cleanupResources()
     if (m_statusSprite)
         m_statusSprite->unloadFont();
 
+    if (m_pathSprite)
+        m_pathSprite->unloadFont();
+
     m_tft->unloadFont();
 
     m_tft->safeDeleteSprite(m_viewSprite);
     m_tft->safeDeleteSprite(m_scrollbarSprite);
     m_tft->safeDeleteSprite(m_statusSprite);
+    m_tft->safeDeleteSprite(m_pathSprite);
 }
 
 // ===================================================================
@@ -185,12 +191,17 @@ void FileExplorer::start(const FileExplorerConfig &config, std::function<void(co
     const int statusSpriteWidth = m_dialogW - (2 * UIConfig::BTN_WIDTH) - (4 * UIConfig::PADDING);
     const int statusSpriteHeight = UIConfig::BTN_HEIGHT;
 
+    // Pfad-Sprite reicht von der Pfadzeile bis knapp über die Trennlinie unter dem Header
+    const int pathSpriteWidth = m_dialogW - (2 * UIConfig::PADDING);
+    const int pathSpriteHeight = UIConfig::HEADER_HEIGHT - UIConfig::PADDING - HEADER_PATH_LINE_SPACING;
+
     // Sprites anlegen
     m_tft->safeCreateSprite(m_viewSprite, m_dialogW - UIConfig::SCROLLBAR_WIDTH - 7, m_scrollState.viewportHeight);
     m_tft->safeCreateSprite(m_scrollbarSprite, UIConfig::SCROLLBAR_WIDTH, m_scrollState.viewportHeight);
     m_tft->safeCreateSprite(m_statusSprite, statusSpriteWidth, statusSpriteHeight);
+    m_tft->safeCreateSprite(m_pathSprite, pathSpriteWidth, pathSpriteHeight);
 
-    if (!m_viewSprite || !m_scrollbarSprite || !m_statusSprite)
+    if (!m_viewSprite || !m_scrollbarSprite || !m_statusSprite || !m_pathSprite)
     {
         LOG_ERROR("FileExplorer: Sprites konnten nicht angelegt werden");
         cleanupResources();
@@ -200,6 +211,7 @@ void FileExplorer::start(const FileExplorerConfig &config, std::function<void(co
 
     m_viewSprite->loadFont(ComfortaaBold18);
     m_statusSprite->loadFont(ComfortaaBold14);
+    m_pathSprite->loadFont(ComfortaaBold16);
 
     // Buttons dynamisch positionieren
     const int btnY = m_dialogY + m_dialogH - UIConfig::PADDING - (UIConfig::BTN_HEIGHT / 2);
@@ -520,7 +532,7 @@ void FileExplorer::collectFilesFromDirectory(const char *rootPath, std::vector<F
             }
             else
             {
-                if (isExtensionAllowed(filename))
+                if (m_config.isExtensionAllowed(filename))
                 {
                     FileResult fr{};
                     char fullPath[256];
@@ -545,7 +557,7 @@ void FileExplorer::collectFilesFromDirectory(const char *rootPath, std::vector<F
 /**
  * @brief Prüft, ob es sich um ein Systemverzeichnis handelt
  */
-bool FileExplorer::isSystemDirectory(const char *name) const
+bool FileExplorer::isSystemDirectory(const char *name)
 {
     if (!name || !name[0])
         return false;
@@ -622,21 +634,17 @@ void FileExplorer::drawFrame()
  */
 void FileExplorer::drawHeader()
 {
+    if (!m_pathSprite)
+        return;
+
     const int titleY = m_dialogY + UIConfig::PADDING;
-    m_tft->loadFont(ComfortaaBold16);
-    m_tft->setTextColor(Theme::ColorTitle, Theme::ColorMainBackGround);
-    m_tft->setTextDatum(TL_DATUM);
-    m_tft->drawString(m_config.title, m_dialogX + UIConfig::PADDING, titleY);
-
     const int pathY = titleY + HEADER_PATH_LINE_SPACING;
-    m_tft->setTextColor(Theme::ColorMainText, Theme::ColorMainBackGround);
-
-    const int maxPathWidth = m_dialogW - (2 * UIConfig::PADDING);
+    const int maxPathWidth = m_pathSprite->width();
 
     char displayPath[256];
     stringutils::safeCopy(displayPath, sizeof(displayPath), m_currentPath);
 
-    if (m_tft->textWidth(displayPath) > maxPathWidth)
+    if (m_pathSprite->textWidth(displayPath) > maxPathWidth)
     {
         const char *lastSlash = strrchr(m_currentPath, '/');
 
@@ -645,7 +653,7 @@ void FileExplorer::drawHeader()
             char shortPath[256];
             stringutils::safeFormat(shortPath, sizeof(shortPath), "...%s", lastSlash);
 
-            if (m_tft->textWidth(shortPath) <= maxPathWidth)
+            if (m_pathSprite->textWidth(shortPath) <= maxPathWidth)
             {
                 stringutils::safeCopy(displayPath, sizeof(displayPath), shortPath);
             }
@@ -653,9 +661,9 @@ void FileExplorer::drawHeader()
             {
                 const char *p = m_currentPath;
                 const char *ellipsis = "...";
-                const int ellipsisWidth = m_tft->textWidth(ellipsis);
+                const int ellipsisWidth = m_pathSprite->textWidth(ellipsis);
 
-                while (*p && m_tft->textWidth(p) > maxPathWidth - ellipsisWidth)
+                while (*p && m_pathSprite->textWidth(p) > maxPathWidth - ellipsisWidth)
                     p++;
 
                 stringutils::safeFormat(displayPath, sizeof(displayPath), "%s%s", ellipsis, p);
@@ -667,7 +675,18 @@ void FileExplorer::drawHeader()
         }
     }
 
-    m_tft->drawString(displayPath, m_dialogX + UIConfig::PADDING, pathY);
+    // Ganze Zeile im Sprite neu aufbauen, sonst bleibt nach einem kürzeren Pfad der Rest des vorherigen stehen
+    m_pathSprite->clear(Theme::ColorMainBackGround);
+    m_pathSprite->setTextColor(Theme::ColorMainText, Theme::ColorMainBackGround);
+    m_pathSprite->setTextDatum(TL_DATUM);
+    m_pathSprite->drawString(displayPath, 0, 0);
+    m_pathSprite->pushSprite(m_dialogX + UIConfig::PADDING, pathY);
+
+    // Titel erst nach der Pfadzeile zeichnen, Unterlängen wie die von „)“ ragen in die Fläche des Pfad-Sprites
+    m_tft->loadFont(ComfortaaBold16);
+    m_tft->setTextColor(Theme::ColorTitle, Theme::ColorMainBackGround);
+    m_tft->setTextDatum(TL_DATUM);
+    m_tft->drawString(m_config.title, m_dialogX + UIConfig::PADDING, titleY);
     m_tft->unloadFont();
 }
 
@@ -944,6 +963,8 @@ void FileExplorer::drawFileEntry(int index, int yPos, const Columns &col)
             typeColor = Theme::ColorGreen;
         else if (strcasecmp(extension, "flac") == 0)
             typeColor = TFT_YELLOW;
+        else if (strcasecmp(extension, "wav") == 0)
+            typeColor = RetroColors::Coral;
 
         if (typeColor != textColor)
             m_viewSprite->setTextColor(typeColor, bgColor);
@@ -1073,7 +1094,9 @@ void FileExplorer::handleTouch(int32_t x, int32_t y, bool is_touched)
                 m_scrollState.touchStartTime = currentTime;
                 m_scrollState.pressStartX = x;
                 m_scrollState.pressStartY = y;
-                m_scrollState.tapCandidateIndex = (m_scrollState.scrollOffsetPx + (y - viewY)) / UIConfig::ITEM_HEIGHT;
+                // Während der Rückfederung am Listenanfang liegt über der ersten Zeile ein leerer Streifen, die Division würde ihn auf Zeile 0 runden.
+                const int contentY = m_scrollState.scrollOffsetPx + (y - viewY);
+                m_scrollState.tapCandidateIndex = contentY < 0 ? TAP_NO_ROW : contentY / UIConfig::ITEM_HEIGHT;
             }
         }
 
@@ -1288,7 +1311,7 @@ void FileExplorer::scanDirectory(const char *path)
             FileEntry entry{};
             entry.isDirectory = file.isDirectory();
 
-            if (entry.isDirectory || isExtensionAllowed(baseName))
+            if (entry.isDirectory || m_config.isExtensionAllowed(baseName))
             {
                 stringutils::safeCopy(entry.name, sizeof(entry.name), baseName);
                 entry.size = file.size();
@@ -1484,9 +1507,9 @@ void FileExplorer::formatSize(uint32_t bytes, char *buf, size_t len) const
 /**
  * @brief Prüft, ob die Dateiendung erlaubt ist
  */
-bool FileExplorer::isExtensionAllowed(const char *filename) const
+bool FileExplorerConfig::isExtensionAllowed(const char *filename) const
 {
-    if (m_config.extensionCount == 0)
+    if (extensionCount == 0)
         return true;
 
     if (!filename)
@@ -1496,9 +1519,9 @@ bool FileExplorer::isExtensionAllowed(const char *filename) const
     if (!ext)
         return false;
 
-    for (size_t i = 0; i < m_config.extensionCount; ++i)
+    for (size_t i = 0; i < extensionCount; ++i)
     {
-        if (m_config.allowedExtensions[i] && strcasecmp(ext, m_config.allowedExtensions[i]) == 0)
+        if (allowedExtensions[i] && strcasecmp(ext, allowedExtensions[i]) == 0)
             return true;
     }
 

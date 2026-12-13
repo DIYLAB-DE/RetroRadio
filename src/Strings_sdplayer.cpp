@@ -18,8 +18,8 @@ namespace
 
     // Statuszeile und Playlist-Platzhalter
     const char DE_PLAYLIST_EMPTY[]      PROGMEM = "Keine Titel";
-    const char DE_PLAYLIST_HINT_1[]     PROGMEM = "Tippe auf 'durchs.' und";
-    const char DE_PLAYLIST_HINT_2[]     PROGMEM = "wähle Ordner oder Titel";
+    const char DE_PLAYLIST_HINT_1[]     PROGMEM = "Tippe auf das Ordnersymbol";
+    const char DE_PLAYLIST_HINT_2[]     PROGMEM = "und wähle Ordner oder Titel";
     const char DE_STATUS_NO_PLAYBACK[]  PROGMEM = "keine Wiedergabe";
     const char DE_STATUS_PLAYLIST_END[] PROGMEM = "Playlist beendet";
 
@@ -27,17 +27,13 @@ namespace
     const char DE_COVER_NOCOVER[] PROGMEM = "Kein Cover";
     const char DE_ALBUM_UNKNOWN[] PROGMEM = "Album unbekannt";
 
-    // Control-Buttons (übersetzbar)
-    const char DE_BTN_BROWSE[] PROGMEM = "durchs.";
-    const char DE_BTN_CLEAR[]  PROGMEM = "leeren";
-
     // Format-Strings
     const char DE_TRACK_INFO_FORMAT[] PROGMEM = "Track: {0:%d}/{1:%d}";
     const char DE_SD_CAPACITY_FORMAT[] PROGMEM = "SD: {0:%d},{1:%d} GB frei von {2:%d},{3:%d} GB";
     const char DE_SD_NONE[] PROGMEM = "Keine SD-Karte";
     const char DE_PLAYLIST_SUMMARY_FORMAT[] PROGMEM = "{0:%d} Titel | {1}";
     const char DE_PLAYLIST_SUMMARY_ONE_FORMAT[] PROGMEM = "1 Titel | {0}";
-    const char DE_HINT_ADD_TRACKS[] PROGMEM = "Titel mit 'durchs.' hinzufügen";
+    const char DE_HINT_ADD_TRACKS[] PROGMEM = "Titel per Ordnersymbol";
 
     // MessageBox-Texte
     const char DE_MSG_CLEAR_TITLE[]   PROGMEM = "LISTE LEEREN?";
@@ -71,7 +67,7 @@ namespace
     const char EN_SLIDER_HIGH[]   PROGMEM = "Treble";
 
     const char EN_PLAYLIST_EMPTY[]      PROGMEM = "No tracks";
-    const char EN_PLAYLIST_HINT_1[]     PROGMEM = "Tap 'browse' and pick";
+    const char EN_PLAYLIST_HINT_1[]     PROGMEM = "Tap the folder icon and pick";
     const char EN_PLAYLIST_HINT_2[]     PROGMEM = "folders or tracks";
     const char EN_STATUS_NO_PLAYBACK[]  PROGMEM = "no playback";
     const char EN_STATUS_PLAYLIST_END[] PROGMEM = "Playlist ended";
@@ -79,15 +75,12 @@ namespace
     const char EN_COVER_NOCOVER[] PROGMEM = "No cover";
     const char EN_ALBUM_UNKNOWN[] PROGMEM = "Unknown album";
 
-    const char EN_BTN_BROWSE[] PROGMEM = "browse";
-    const char EN_BTN_CLEAR[]  PROGMEM = "clear";
-
     const char EN_TRACK_INFO_FORMAT[] PROGMEM = "Track: {0:%d}/{1:%d}";
     const char EN_SD_CAPACITY_FORMAT[] PROGMEM = "SD: {0:%d}.{1:%d} GB free of {2:%d}.{3:%d} GB";
     const char EN_SD_NONE[] PROGMEM = "No SD card";
     const char EN_PLAYLIST_SUMMARY_FORMAT[] PROGMEM = "{0:%d} tracks | {1}";
     const char EN_PLAYLIST_SUMMARY_ONE_FORMAT[] PROGMEM = "1 track | {0}";
-    const char EN_HINT_ADD_TRACKS[] PROGMEM = "Add tracks with 'browse'";
+    const char EN_HINT_ADD_TRACKS[] PROGMEM = "Add tracks via folder icon";
 
     const char EN_MSG_CLEAR_TITLE[]   PROGMEM = "CLEAR LIST?";
     const char EN_MSG_CLEAR_MESSAGE[] PROGMEM = "The whole playlist will be removed.";
@@ -132,10 +125,6 @@ namespace
         // Cover- und Album-Platzhalter
         { DE_COVER_NOCOVER, EN_COVER_NOCOVER },
         { DE_ALBUM_UNKNOWN, EN_ALBUM_UNKNOWN },
-
-        // Control-Buttons
-        { DE_BTN_BROWSE, EN_BTN_BROWSE },
-        { DE_BTN_CLEAR,  EN_BTN_CLEAR  },
 
         // Format-Strings
         { DE_TRACK_INFO_FORMAT, EN_TRACK_INFO_FORMAT },

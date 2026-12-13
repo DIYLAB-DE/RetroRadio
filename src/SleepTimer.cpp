@@ -190,6 +190,14 @@ void SleepTimer::getRemainingTime(int &minutes, int &seconds) const
 }
 
 /**
+ * @brief Gibt die gewählte Dauer des laufenden Sleep-Timers zurück
+ */
+int SleepTimer::getTotalSeconds() const
+{
+    return sleepTimerActive ? static_cast<int>(sleepTimerDuration / 1000) : 0;
+}
+
+/**
  * @brief Aktualisiert Dialog und Timer
  */
 void SleepTimer::update()

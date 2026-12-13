@@ -4,7 +4,7 @@
 
 Diese Anleitung führt Dich vom fabrikneuen Waveshare-Display zum gestarteten RetroRadio. Du bereitest das Projekt unter Windows, Linux oder macOS in Visual Studio Code mit PlatformIO vor, überträgst die Firmware zunächst über UART1 und wechselst anschließend auf die USB-Buchse. Danach kannst Du denselben Projektordner zum Lesen und Bearbeiten des Quellcodes und für spätere Aktualisierungen verwenden.
 
-**Stand: 07.12.2026, v26.12.7.** Der vollständige Installationsablauf wurde am 23.09.2026 unter Linux mit einem ESP32-S3-Touch-LCD-7, PCB 1.1, 8 MB Flash und 8 MB PSRAM praktisch bestätigt: Erstinstallation über UART1, Wechsel auf USB und erneuter erfolgreicher Upload. Die Schritte für Windows und macOS stützen sich auf die offiziellen Software- und Treiberunterlagen, eigene Durchläufe auf diesen Systemen stehen noch aus. Die 16-MB-Projektumgebung ist vorhanden, eine Erstinstallation auf dieser Boardvariante ist noch nicht praktisch bestätigt.
+**Stand: 13.12.2026, v26.12.13.** Der vollständige Installationsablauf wurde am 23.09.2026 unter Linux mit einem ESP32-S3-Touch-LCD-7, PCB 1.1, 8 MB Flash und 8 MB PSRAM praktisch bestätigt: Erstinstallation über UART1, Wechsel auf USB und erneuter erfolgreicher Upload. Die Schritte für Windows und macOS stützen sich auf die offiziellen Software- und Treiberunterlagen, eigene Durchläufe auf diesen Systemen stehen noch aus. Die 16-MB-Projektumgebung ist vorhanden, eine Erstinstallation auf dieser Boardvariante ist noch nicht praktisch bestätigt.
 
 > Beginne mit dem Displayboard ohne angeschlossene Audio-Hardware und weitere externe Module. RetroRadio aktiviert den USB-Anschluss selbst. Eine Zwischen-Firmware ist nicht erforderlich, die ab Werk installierte Demo kann direkt ersetzt werden.
 
@@ -18,6 +18,8 @@ Der [Web-Flasher](https://diylab-de.github.io/RetroRadio/) überträgt die ferti
 | Update eines laufenden RetroRadio | USB | UART2 | meist „USB JTAG/serial debug unit“ |
 
 Bei einem Update bleiben Einstellungen, PIN, WLAN-Zugangsdaten und Sender erhalten. Bei der Erstinstallation liest die Seite vorher den ganzen Speicher des Boards als Sicherung und bietet ihn zum Speichern an. Danach schreibt sie Bootloader, Partitionstabelle und Firmware. Stecke anschließend das Kabel in die Buchse **USB** und stelle den UART-Umschalter auf **UART2**. Weiter geht es mit Abschnitt 9.
+
+Zeigt der Browser keinen Anschluss, helfen Abschnitt 11 und die [Fehlerhilfe](Fehlerhilfe.md). Chrome aus Flatpak unter Linux braucht ein zusätzliches Leserecht, siehe „Chrome aus Flatpak zeigt keinen Anschluss“ in Abschnitt 11.
 
 Die Abschnitte 1 bis 8 beschreiben den Weg über PlatformIO. Er bleibt für alle, die den Quellcode lesen, ändern oder selbst bauen möchten.
 
@@ -104,7 +106,7 @@ Verwende für alle folgenden Schritte dieselbe, zu Deiner Flashgröße passende 
 
 ## 5. Die Firmware zunächst bauen
 
-Starte unter **Project Tasks > Deine Umgebung > General > Build** den Build. Dabei wird aus dem Quellcode die Firmware erstellt. Das Board muss hierfür noch nicht angeschlossen sein. PlatformIO lädt die in der Projektkonfiguration festgelegten Werkzeuge und Abhängigkeiten, darunter [audio-lite v0.3.0](https://github.com/DIYLAB-DE/audio-lite/tree/v0.3.0). Git muss dafür installiert und für PlatformIO erreichbar sein. Der erste Durchlauf kann deshalb deutlich länger dauern als spätere Builds.
+Starte unter **Project Tasks > Deine Umgebung > General > Build** den Build. Dabei wird aus dem Quellcode die Firmware erstellt. Das Board muss hierfür noch nicht angeschlossen sein. PlatformIO lädt die in der Projektkonfiguration festgelegten Werkzeuge und Abhängigkeiten, darunter [audio-lite v0.5.0](https://github.com/DIYLAB-DE/audio-lite/tree/v0.5.0). Git muss dafür installiert und für PlatformIO erreichbar sein. Der erste Durchlauf kann deshalb deutlich länger dauern als spätere Builds.
 
 Warte auf **SUCCESS**. Bei einem Fehler behebst Du zuerst dessen Ursache anhand der Ausgabe im Terminalbereich von VS Code. Fahre erst nach einem erfolgreichen Build mit der Übertragung fort.
 
@@ -229,6 +231,16 @@ Prüfe Datenkabel, Buchse und UART-Umschalter anhand der Tabelle in Abschnitt 6.
 
 Bei `Permission denied` richte die [PlatformIO-Geräteberechtigungen unter Linux](https://docs.platformio.org/en/latest/core/installation/udev-rules.html) für Deine Distribution ein. Die offizielle Anleitung beschreibt udev-Regeln und alternativ die passende Gruppenmitgliedschaft. Nach geänderten Regeln das Board abziehen und neu verbinden. Nach einer Änderung der Gruppenmitgliedschaft zusätzlich ab- und wieder anmelden. Starte VS Code oder PlatformIO nicht ersatzweise mit `sudo`.
 
+### Chrome aus Flatpak zeigt keinen Anschluss
+
+Das betrifft den Web-Flasher unter Linux. Ist Chrome als Flatpak installiert, darf es die USB-Kennung des Boards nicht lesen. Die Auswahl meldet dann „Es wurden keine kompatiblen Geräte gefunden“, obwohl das Board richtig angeschlossen ist. Beende Chrome über sein Menü vollständig, ein geschlossenes Fenster allein reicht nicht. Starte es danach im Terminal mit dem fehlenden Leserecht und öffne den Web-Flasher erneut:
+
+```text
+flatpak run --filesystem=/run/udev:ro com.google.Chrome
+```
+
+Das Leserecht gilt nur, bis Du Chrome beendest. Für das nächste Update startest Du Chrome wieder so.
+
 ### Der Upload bleibt bei der Verbindungsaufnahme hängen
 
 Schließe serielle Monitore und andere Programme, die auf denselben Port zugreifen. Prüfe den ausgewählten Port erneut, insbesondere nach dem Buchsenwechsel.
@@ -251,6 +263,6 @@ RetroRadio setzt beim Start den USB/CAN-Umschalter über `expanderPins::USB_SEL`
 
 Die Erstinstallation wurde unter Linux mit einem ESP32-S3-Touch-LCD-7, PCB 1.1, 8 MB Flash und 8 MB PSRAM geprüft. Die Hinweise für Windows und macOS basieren auf den offiziellen Software- und Treiberunterlagen. Ein vollständiger Installationsdurchlauf unter diesen Systemen und auf dem 16-MB-Board steht noch aus.
 
-Die Umstellung auf audio-lite v0.3.0 ändert nichts an der Speicherung von Einstellungen und Sendern. Für ein normales Firmware-Update ist kein Zurücksetzen auf Werkseinstellungen nötig.
+Die Umstellung auf audio-lite v0.5.0 ändert nichts an der Speicherung von Einstellungen und Sendern. Für ein normales Firmware-Update ist kein Zurücksetzen auf Werkseinstellungen nötig.
 
 [RetroRadio](../README.md) > [Dokumentation](../README.md#dokumentation) > RetroRadio: Erste Inbetriebnahme

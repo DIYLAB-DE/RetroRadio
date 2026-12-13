@@ -116,8 +116,7 @@ namespace RetroRadioConfig
         {
             constexpr int Y = 435;           ///< Y-Position der Button-Leiste
             constexpr int HEIGHT = 45;       ///< Höhe der Buttons
-            constexpr int WIDTH_NORMAL = 45; ///< Breite normaler Buttons
-            constexpr int WIDTH_RESET = 67;  ///< Breite des Reset-Buttons
+            constexpr int WIDTH_NORMAL = 45; ///< Breite aller Buttons der Leiste
             constexpr int RADIUS = 4;        ///< Eckenradius der Buttons
         }
 
@@ -134,8 +133,9 @@ namespace RetroRadioConfig
             // Digital (Standard-Modus)
             constexpr int DIGITAL_X = 355;     ///< X-Position der digitalen Uhr
             constexpr int DIGITAL_Y = 435;     ///< Y-Position der digitalen Uhr
-            constexpr int DIGITAL_WIDTH = 150; ///< Breite des digitalen Uhr-Sprites
+            constexpr int DIGITAL_WIDTH = 170; ///< Breite des digitalen Uhr-Sprites, die Restzeit des Sleep-Timers steht darin 11 Pixel neben den Uhrziffern und endet 11 Pixel vor der Stern-Taste
             constexpr int DIGITAL_HEIGHT = 45; ///< Höhe des digitalen Uhr-Sprites
+            constexpr int GONIO_END_X = 505;   ///< Erste Spalte rechts neben Goniometer und Pegelanzeige, bis hierhin wird die Fläche beim Umschalten auf das Goniometer gelöscht
         }
 
         /**
@@ -362,7 +362,8 @@ private:
     int8_t m_gainHighPass_prev = -128; ///< Vorherige Hochpass-Verstärkung
 
     // Uhr
-    int m_lastDrawnSecond = -1; ///< Zuletzt gezeichnete Sekunde
+    int m_lastDrawnSecond = -1;       ///< Zuletzt gezeichnete Sekunde
+    bool m_digitalClockShown = false; ///< Digitaluhr wurde seit dem letzten Wechsel zur Analoguhr gezeichnet
 
     // Button-Verwaltung
     bool m_wasPressed[5] = {false};     ///< Array für Button-Druckzustände
@@ -631,8 +632,9 @@ private:
      * @param y Y-Position der Uhr
      * @param remainingMinutes Verbleibende Minuten (für Sleep-Timer)
      * @param remainingSeconds Verbleibende Sekunden (für Sleep-Timer)
+     * @param totalSeconds Gewählte Dauer des Sleep-Timers in Sekunden, sie entspricht dem vollen Balken
      */
-    void drawDigitalClock(bool init, int32_t x = 0, int32_t y = 0, int remainingMinutes = 0, int remainingSeconds = 0);
+    void drawDigitalClock(bool init, int32_t x = 0, int32_t y = 0, int remainingMinutes = 0, int remainingSeconds = 0, int totalSeconds = 0);
 };
 
 #endif // RETRO_RADIO_H

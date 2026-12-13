@@ -18,7 +18,7 @@ Der Lautstärkeknopf reagiert auf eine Drehbewegung am äußeren Bereich. Ein Ti
 
 [![Lautstärke null im Radio](bilder/bedienung/radio-lautstaerke-null-klein.png)](bilder/bedienung/radio-lautstaerke-null.png)
 
-Ein kurzer Tipp auf das Haus unten rechts beendet die Wiedergabe sofort und führt zurück ins Hauptmenü. Halte das Haus mindestens **0,8 Sekunden** gedrückt, um den Sleep-Timer mit **5, 15, 25, 45 und 60 Minuten** zu öffnen. Auch das Haus im Dialog beendet die Wiedergabe und führt ins Hauptmenü. **Abbruch** schließt den Dialog. Nach Auswahl einer Zeit läuft die Wiedergabe bis zum Ablauf weiter. **Reset** öffnet einen eigenen Bestätigungsdialog, die Funktion nicht mit dem normalen Beenden verwechseln.
+Ein kurzer Tipp auf das Haus unten rechts beendet die Wiedergabe sofort und führt zurück ins Hauptmenü. Halte das Haus mindestens **0,8 Sekunden** gedrückt, um den Sleep-Timer mit **5, 15, 25, 45 und 60 Minuten** zu öffnen. Auch das Haus im Dialog beendet die Wiedergabe und führt ins Hauptmenü. **Abbruch** schließt den Dialog. Nach Auswahl einer Zeit läuft die Wiedergabe bis zum Ablauf weiter. Rechts neben der Digitaluhr zeigen dann ein Balken und darunter die Restzeit in Minuten und Sekunden, wie lange noch. Der Balken ist nach der Auswahl voll und wird bis zum Ablauf kürzer. Mit dem Goniometer zeigt die Analoguhr die Restzeit als Kreissegment. Die Taste mit dem **Kreispfeil** öffnet einen eigenen Bestätigungsdialog zum Zurücksetzen, die Funktion nicht mit dem normalen Beenden verwechseln.
 
 ## Alle acht Visualisierungen
 
@@ -63,11 +63,11 @@ Zwischen diesen Werten ändert sich der Ausschlag stufenlos. Die Prozentangaben 
 
 Der SD-Player verbindet eine animierte Kassette, Coveranzeige, Titelinformationen und eine scrollbare Titelliste. Die fünf Tasten unter der Kassette stehen für vorherigen Titel, Wiedergabe, Pause, Stop und nächsten Titel. Der Fortschritt zeigt verstrichene und gesamte Spielzeit. Ein Tipp in die Titelliste startet den betreffenden Titel.
 
-| Laufende Wiedergabe mit Ordnercover | Pause | Noch keine Titel |
+| Laufende Wiedergabe mit Cover | Pause | Noch keine Titel |
 | --- | --- | --- |
 | [![SD-Player mit Cover](bilder/bedienung/sdplayer-cover-wiedergabe-klein.png)](bilder/bedienung/sdplayer-cover-wiedergabe.png) | [![SD-Player pausiert](bilder/bedienung/sdplayer-pause-klein.png)](bilder/bedienung/sdplayer-pause.png) | [![Leere Titelliste](bilder/bedienung/sdplayer-uebersicht-klein.png)](bilder/bedienung/sdplayer-uebersicht.png) |
 
-Ohne laufenden Titel zeigt die Statuszeile **- keine Wiedergabe -**, nach dem Ende der Liste **- Playlist beendet -**. Die Meldungen stehen jeweils mittig zwischen zwei Strichen.
+Ohne laufenden Titel zeigt die Statuszeile **- keine Wiedergabe -**, nach dem Ende der Liste **- Playlist beendet -**. Findet die Zufallswiedergabe keinen Titel, steht dort **- Keine Titel -**. Die Meldungen stehen jeweils mittig zwischen zwei Strichen.
 
 ### SD-Karte auswählen
 
@@ -75,15 +75,15 @@ Für den SD-Player wird eine schnelle microSD-Karte mit **mindestens Class 10 un
 
 ### Musik auswählen
 
-**Durchs.** öffnet die Dateiauswahl. Ein kurzer Tipp öffnet einen Ordner, **..** führt eine Ebene zurück. Dateien beziehungsweise ein ganzer Ordner lassen sich durch längeres Drücken auswählen. Die Auswahl wird unten zusammengefasst. **OK** übernimmt sie in die Titelliste, **Abbruch** schließt den Dialog ohne Übernahme. Bereits enthaltene Dateien werden beim Hinzufügen übersprungen.
+Das **Ordnersymbol** öffnet die Dateiauswahl. Ein kurzer Tipp öffnet einen Ordner, **..** führt eine Ebene zurück. Dateien beziehungsweise ein ganzer Ordner lassen sich durch längeres Drücken auswählen. Die Auswahl wird unten zusammengefasst. **OK** übernimmt sie in die Titelliste, **Abbruch** schließt den Dialog ohne Übernahme. Bereits enthaltene Dateien werden beim Hinzufügen übersprungen.
 
 | Dateiauswahl | Musikordner | Albumordner | Ordner ausgewählt |
 | --- | --- | --- | --- |
 | [![Dateiauswahl](bilder/bedienung/sdplayer-dateiauswahl-klein.png)](bilder/bedienung/sdplayer-dateiauswahl.png) | [![Musikordner](bilder/bedienung/sdplayer-musikordner-klein.png)](bilder/bedienung/sdplayer-musikordner.png) | [![Albumordner](bilder/bedienung/sdplayer-albumauswahl-klein.png)](bilder/bedienung/sdplayer-albumauswahl.png) | [![Ausgewählter Ordner](bilder/bedienung/sdplayer-ordner-ausgewaehlt-klein.png)](bilder/bedienung/sdplayer-ordner-ausgewaehlt.png) |
 
-Die Titel werden über die Wiedergabetaste gestartet. Für die Coveranzeige wird zuerst ein Ordnerbild verwendet, danach das eingebettete Cover der Musikdatei. Ohne nutzbares Bild erscheint der Platzhalter. **Leeren** entfernt die Titelliste, nicht die Musikdateien auf der SD-Karte. Ein kurzer Tipp auf das Haus unten rechts beendet wie im Radio die Wiedergabe und führt ins Hauptmenü. Halten ab **0,8 Sekunden** öffnet den Sleep-Timer. Lautstärke, Balance, Klang und Visualisierungswechsel funktionieren wie im Radio.
+Die Titel werden über die Wiedergabetaste gestartet. Für die Coveranzeige wird zuerst ein Ordnerbild verwendet, danach das eingebettete Cover der Musikdatei. Ohne nutzbares Bild erscheint der Platzhalter. Der **Papierkorb** entfernt die Titelliste, nicht die Musikdateien auf der SD-Karte. Ein kurzer Tipp auf das Haus unten rechts beendet wie im Radio die Wiedergabe und führt ins Hauptmenü. Halten ab **0,8 Sekunden** öffnet den Sleep-Timer, die Restzeit steht wie im Radio neben der Uhr. Lautstärke, Balance, Klang, der **Kreispfeil** zum Zurücksetzen und Visualisierungswechsel funktionieren wie im Radio.
 
-Die Abbildungen zeigen vorhandene Musikdateien und ein Ordnercover zur Demonstration. Titel, Künstlernamen und Coverabbildungen dienen als Beispiele, Musikdateien sind nicht Bestandteil des Repositorys.
+Die Abbildungen zeigen vorhandene Musikdateien und ihre Cover zur Demonstration. Titel, Künstlernamen und Coverabbildungen dienen als Beispiele, Musikdateien sind nicht Bestandteil des Repositorys.
 
 [![Lautstärke null im SD-Player](bilder/bedienung/sdplayer-lautstaerke-null-klein.png)](bilder/bedienung/sdplayer-lautstaerke-null.png)
 
@@ -97,7 +97,19 @@ Die Farbe der Play-Taste zeigt den gewählten Modus:
 | Grün | Aktuellen Titel wiederholen | Während normaler laufender Wiedergabe kurz auf Play tippen. |
 | Rot | Gesamte Wiedergabeliste wiederholen | Play mindestens 0,8 Sekunden halten und loslassen. |
 
-Ein kurzer Druck auf Play während laufender Wiedergabe mit aktiver Wiederholung schaltet zurück auf normal. Pause und Titelsprünge behalten den Modus. Play setzt eine Pause mit dem gewählten Modus fort. **Stop**, **Leeren** und das Verlassen des Players schalten die Wiederholung aus. Die Listenwiederholung umfasst auch eine Wiedergabeliste mit Titeln aus mehreren Ordnern.
+Ein kurzer Druck auf Play während laufender Wiedergabe mit aktiver Wiederholung schaltet zurück auf normal. Pause und Titelsprünge behalten den Modus. Play setzt eine Pause mit dem gewählten Modus fort. **Stop**, der **Papierkorb** und das Verlassen des Players schalten die Wiederholung aus. Die Listenwiederholung umfasst auch eine Wiedergabeliste mit Titeln aus mehreren Ordnern.
+
+### Zufallswiedergabe
+
+Die Taste mit den zwei gekreuzten Pfeilen links neben dem **Ordnersymbol** schaltet die Zufallswiedergabe ein. Sie braucht keine Auswahl: Der SD-Player sucht sich auf der ganzen Karte einen zufälligen Titel, hängt ihn unten an die Titelliste und spielt ihn sofort. Dafür wählt er von der obersten Ebene aus Ordner für Ordner zufällig, bis er auf einen Titel trifft, und liest nur die Ordner auf diesem Weg. Auch eine große Karte braucht deshalb keinen langen Suchlauf. Während ein Titel läuft, steht der nächste schon bereit. Eingeschaltet leuchtet das Symbol orange.
+
+Die bisherige Titelliste bleibt stehen, die zufälligen Titel kommen darunter. Mit den Tasten für vorherigen und nächsten Titel geht es durch die schon gespielten Titel, am Ende der Liste wird neu gewählt. Ein Titel, der bereits in der Liste steht, kommt erst wieder an die Reihe, wenn sich kein neuer mehr findet. Lässt sich ein Titel nicht abspielen, geht es nach wenigen Sekunden mit dem nächsten weiter, nach fünf solchen Titeln in Folge endet die Zufallswiedergabe. Ab 200 Titeln in der Liste fällt für jeden neuen zufälligen Titel der älteste heraus.
+
+[![Eingeschaltete Zufallswiedergabe](bilder/bedienung/sdplayer-zufall-klein.png)](bilder/bedienung/sdplayer-zufall.png)
+
+Ein zweiter Tipp auf das Symbol, **Stop**, der **Papierkorb** und das Verlassen des Players schalten die Zufallswiedergabe aus. Die Wahl wird nicht gespeichert. Die Titelwiederholung wirkt auch hier und wiederholt den laufenden Titel. Die Wiederholung der ganzen Liste kommt bei eingeschalteter Zufallswiedergabe nicht zum Zug, weil die Liste nicht endet.
+
+Jeder Eintrag einer Ordnerebene hat dieselbe Chance. Titel in kleinen Ordnern kommen deshalb etwas öfter an die Reihe als Titel in großen. Aus einem Ordner mit mehr als 300 Einträgen kommen nur die ersten 300 in Frage. Wie in der Dateiauswahl bleiben versteckte Einträge und Systemordner außen vor.
 
 ### Ordnercover und Bildgrenzen
 

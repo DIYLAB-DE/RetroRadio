@@ -1925,6 +1925,24 @@ void Settings::drawPanelBluetooth(Gfx_Sprite *spr)
     if (!status.present)
         return;
 
+    // Firmwarestand des Senders rechts in der Titelbox, ohne den Git-Commit hinter „+“. Beginnt der Stand mit einer Ziffer, steht ein „v“ davor, sonst erscheint er so, wie der Sender ihn meldet.
+    if (status.firmware[0])
+    {
+        constexpr char NUMBER_PREFIX[] = "v"; ///< Vor einem Stand, der mit einer Ziffer beginnt
+        char firmware[btproto::WORD_SIZE + sizeof(NUMBER_PREFIX) - 1];
+        const bool number = isdigit(static_cast<unsigned char>(status.firmware[0]));
+        stringutils::safeFormat(firmware, "%s%s", number ? NUMBER_PREFIX : "", status.firmware);
+        char *commit = strchr(firmware, '+');
+        if (commit)
+            *commit = '\0';
+        STRF(text, SettingsKey::SETTINGS_BT_FIRMWARE_FMT, firmware);
+        spr->setTextDatum(TR_DATUM);
+        spr->loadFont(ComfortaaBold16);
+        spr->setTextColor(C_SUB);
+        spr->drawString(text, TITLE_BOX_X + TITLE_BOX_W - (TITLE_TEXT_X - TITLE_BOX_X), SUB_TEXT_Y);
+        spr->unloadFont();
+    }
+
     if (showLink)
     {
         initToolButton(m_btnBtLink, btCardButtonRect(showForget ? 0 : 1));
@@ -2662,7 +2680,6 @@ void Settings::drawPanelInfo(Gfx_Sprite *spr)
     spr->setTextColor(C_TEXT_BRIGHT);
     spr->drawString(i2cLabel, CONTENT_X + HDR_PAD_X, i2cY + 1 + HDR_H / 2);
     spr->drawString(i2cBuf, CONTENT_X + i2cLabelW + I2C_LABEL_GAP, i2cY + ROW_H / 2);
-    spr->drawFastHLine(CONTENT_X + ROW_PAD_X, i2cY + ROW_H - 1, CONTENT_W - 2 * ROW_PAD_X, C_SEP_LINE);
 
     spr->unloadFont();
 }

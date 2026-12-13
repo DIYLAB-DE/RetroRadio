@@ -73,7 +73,7 @@ export const TEXTE = {
     "fertig.betrieb": "Bleibt der Bildschirm dunkel, am Board einmal RESET drücken oder die Stromversorgung kurz trennen.",
 
     "fehler.titel": "Das hat nicht geklappt",
-    "fehler.keinAnschluss": "Kein Anschluss gewählt. Erscheint in der Auswahl kein Anschluss, steckt das Kabel in der falschen Buchse, der UART-Umschalter passt nicht dazu oder es ist ein reines Ladekabel. Unter Linux kann die Berechtigung für serielle Anschlüsse fehlen, unter Windows und macOS der Treiber für die Buchse UART.",
+    "fehler.keinAnschluss": "Kein Anschluss gewählt. Erscheint in der Auswahl kein Anschluss, steckt das Kabel in der falschen Buchse, der UART-Umschalter passt nicht dazu oder es ist ein reines Ladekabel. Unter Linux kann die Berechtigung für serielle Anschlüsse fehlen, unter Windows und macOS der Treiber für die Buchse UART. Für Chrome aus Flatpak unter Linux steht die Abhilfe unten.",
     "fehler.falscherAnschluss": "Der gewählte Anschluss gehört nicht zu diesem Board. Er wurde nicht geöffnet, an dem Gerät daran wurde nichts verändert. Bitte „USB JTAG/serial debug unit“ (Buchse USB) oder „USB Single Serial“ (Buchse UART) wählen.",
     "fehler.verbindung": "Das Gerät antwortet nicht. Andere Programme schließen, die den Anschluss belegen, und Buchse und UART-Umschalter prüfen. Hilft das nicht, am Board BOOT gedrückt halten, RESET kurz drücken, BOOT loslassen und erneut verbinden.",
     "fehler.falscherChip": "Gefunden wurde ein {chip}, kein ESP32-S3. Nichts geschrieben, das Gerät startet unverändert neu.",
@@ -91,6 +91,7 @@ export const TEXTE = {
 
     "hilfe.titel": "Wenn etwas nicht klappt",
     "hilfe.anschluss": "Kein Anschluss in der Auswahl: Datenkabel statt Ladekabel verwenden, Buchse und UART-Umschalter prüfen. Unter Linux kann die Berechtigung für serielle Anschlüsse fehlen, unter Windows und macOS der Treiber für die Buchse UART.",
+    "hilfe.flatpak": "Kein Anschluss mit Chrome aus Flatpak unter Linux: Diesem Chrome fehlt ein Leserecht. Chrome über das Menü ganz beenden und im Terminal so starten:",
     "hilfe.boot": "Das Gerät antwortet nicht: am Board BOOT gedrückt halten, RESET kurz drücken, BOOT loslassen, dann erneut verbinden.",
     "hilfe.dunkel": "Der Bildschirm bleibt nach einem Abbruch dunkel: am Board RESET drücken oder die Stromversorgung kurz trennen.",
     "hilfe.sicherung": "Zurück zum vorherigen Stand: Die bei der Erstinstallation gespeicherte Sicherung lässt sich mit esptool an Adresse 0x0 zurückschreiben. Diese Seite schreibt keine Sicherung zurück.",
@@ -175,7 +176,7 @@ export const TEXTE = {
     "fertig.betrieb": "If the screen stays dark, press RESET on the board once or disconnect the power briefly.",
 
     "fehler.titel": "That did not work",
-    "fehler.keinAnschluss": "No port selected. If the list shows no port, the cable is in the wrong socket, the UART switch does not match it or it is a charging-only cable. On Linux the permission for serial ports may be missing, on Windows and macOS the driver for the UART socket.",
+    "fehler.keinAnschluss": "No port selected. If the list shows no port, the cable is in the wrong socket, the UART switch does not match it or it is a charging-only cable. On Linux the permission for serial ports may be missing, on Windows and macOS the driver for the UART socket. For Chrome from Flatpak on Linux, see the remedy below.",
     "fehler.falscherAnschluss": "The selected port does not belong to this board. It was not opened, nothing was changed on the device behind it. Please choose “USB JTAG/serial debug unit” (USB socket) or “USB Single Serial” (UART socket).",
     "fehler.verbindung": "The device does not answer. Close other programs that use the port and check socket and UART switch. If that does not help, hold BOOT on the board, press RESET briefly, release BOOT and connect again.",
     "fehler.falscherChip": "Found a {chip}, not an ESP32-S3. Nothing was written, the device restarts unchanged.",
@@ -193,6 +194,7 @@ export const TEXTE = {
 
     "hilfe.titel": "If something goes wrong",
     "hilfe.anschluss": "No port in the list: use a data cable instead of a charging cable, check socket and UART switch. On Linux the permission for serial ports may be missing, on Windows and macOS the driver for the UART socket.",
+    "hilfe.flatpak": "No port with Chrome from Flatpak on Linux: this Chrome lacks a read permission. Quit Chrome completely from its menu and start it in a terminal like this:",
     "hilfe.boot": "The device does not answer: hold BOOT on the board, press RESET briefly, release BOOT, then connect again.",
     "hilfe.dunkel": "The screen stays dark after an abort: press RESET on the board or disconnect the power briefly.",
     "hilfe.sicherung": "Back to the previous state: the backup saved during the first installation can be written back with esptool at address 0x0. This page does not write backups back.",

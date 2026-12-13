@@ -2,6 +2,44 @@
 
 [RetroRadio](../README.md) > [Dokumentation](../README.md#dokumentation) > Änderungen
 
+## v26.12.13
+
+Wer einen [Bluetooth-Sender](Bluetooth-Sender.md) eingebaut hat, muss den Pico neu flashen. Die Korrektur beim Abbrechen des Verbindens steckt in seiner Firmware v2.5, das Update des Radios allein bringt sie nicht mit. Wie das geht, steht im Abschnitt [Pico flashen](Bluetooth-Sender.md#pico-flashen). Welchen Stand der Pico hat, zeigt nach dem Update des Radios die Seite **Einstellungen -> Bluetooth** rechts in der Titelbox. Die Zählung ist neu, v2.5 folgt auf V24.
+
+### Neu
+
+- **Zufallswiedergabe:** Der SD-Player hat links neben dem Ordnersymbol eine Taste mit zwei gekreuzten Pfeilen. Ein Tipp spielt ohne vorherige Auswahl zufällige Titel von der ganzen SD-Karte und hängt sie nacheinander an die Titelliste, eingeschaltet leuchtet das Symbol orange. Ein zweiter Tipp, **Stop**, der **Papierkorb** und das Verlassen des Players beenden sie. Mehr dazu in [Radio und Musik](Radio-und-Musik.md#zufallswiedergabe).
+- **Stand des Bluetooth-Senders:** Die Seite **Einstellungen -> Bluetooth** zeigt rechts in der Titelbox den Firmwarestand des Senders, etwa „Bluetooth-Sender v2.5“. Ohne Sender bleibt die Stelle leer.
+- **Web-Flasher mit Chrome aus Flatpak:** Zeigt Chrome aus Flatpak unter Linux keinen Anschluss, nennen die Hilfe der Seite, die [Fehlerhilfe](Fehlerhilfe.md) und die [Erstinstallation](RetroRadio-Ersteinrichtung.md) die Abhilfe.
+
+### Geändert
+
+- **Symboltasten:** Die Texttasten der unteren Reihe in Radio und SD-Player zeigen Symbole. Der **Kreispfeil** setzt zurück, das **Ordnersymbol** öffnet die Dateiauswahl und der **Papierkorb** leert die Titelliste. Alle Tasten der Reihe sind so breit wie das Haus und stehen rechts am Rand.
+- **Sleep-Timer:** Rechts neben der Digitaluhr zeigen ein Balken und darunter die Restzeit in Minuten und Sekunden, wie lange die Wiedergabe noch läuft. Die Ziffern sind deutlich größer als bisher.
+- **WAV in Koralle:** In der Dateiauswahl steht die Endung von WAV-Dateien in Koralle, einem hellen Rot. Das Formatkästchen **WAV** in SD-Player und Radio hat dieselbe Farbe statt Orange.
+- **Infofeld im SD-Player:** Die beiden Textzeilen unter dem Cover sitzen senkrecht mittig.
+- **Infoseite:** Unter der I2C-Zeile von **Einstellungen -> Info & Neustart** steht keine Trennlinie mehr.
+- **Bluetooth-Sender v2.5:** Der Firmwarestand des Senders zählt mit Punkt, v2.5 folgt auf V24. Ein Pico mit älterer Firmware erscheint weiter mit seinem alten Stand.
+- **Audiobibliothek:** [audio-lite v0.5.0](https://github.com/DIYLAB-DE/audio-lite/tree/v0.5.0).
+- **Web-Flasher:** Vorleseprogramme nennen beim Fortschrittsbalken den Schritt, der gerade läuft.
+
+### Behoben
+
+- **WAV-Dateien:** Der SD-Player zeigt die tatsächliche Spieldauer, bisher hing sie vom vorher gespielten Stück ab. Ein Sprung innerhalb einer WAV-Datei beendet die Wiedergabe nicht mehr. WAV-Dateien mit erweitertem Dateikopf, wie ihn gängige Programme bei 24 und 32 Bit und über 48 kHz schreiben, spielen jetzt. Jede WAV-Datei spielt bis zu ihrem letzten Ton.
+- **Upload großer Dateien:** Beim Hochladen über die Weboberfläche brach der Upload großer Dateien gelegentlich nach voller Übertragung mit „Upload fehlgeschlagen“ ab. Jetzt kommen sie vollständig an.
+- **Abbrechen beim Verbinden:** Wer unter **Einstellungen -> Bluetooth** während des Verbindens auf **abbrechen** tippte, konnte kurz danach doch verbunden sein. Mit der Firmware v2.5 des Senders bleibt es getrennt.
+- **Goniometer:** Das gestrichelte Achsenkreuz liegt genau auf der Mitte der Punktwolke, „M“ und „0“ stehen mittig darüber.
+- **Wickeldorne:** Die Zähne der Wickeldorne in der Kassette enden genau am Zahnkranz und zeigen gerade zur Mitte.
+- **Dateiauswahl:** Nach dem Wechsel über „..“ zeigt die Kopfzeile den richtigen Pfad. Ein Tipp in den Streifen über der ersten Zeile, während die Liste zurückfedert, öffnet keinen Ordner mehr.
+- **WLAN-Liste:** Ein Tipp knapp unter die fünfte Zeile wählt nicht mehr das nächste, noch nicht sichtbare Netz.
+- **Weboberfläche:** Der Knopf „nach oben“ verdeckt am Seitenende nicht mehr den Link in der Fußzeile.
+- **Einstellungen -> Wetter:** Der Untertitel passt vollständig in die Titelbox.
+- **Web-Flasher:** Auch Android-Tablets, deren Browser sich nicht als Mobilgerät meldet, sehen jetzt den Hinweis, dass der Browser nicht geprüft ist.
+
+### Bekannt und offen
+
+WAV-Dateien mit 96 kHz und 24 Bit Stereo brauchen mehr Daten pro Sekunde, als das Radio während der Wiedergabe von der SD-Karte liest, und brechen nach rund einer Sekunde ab. Mit 48 kHz und 24 Bit oder mit 96 kHz und 16 Bit spielen sie. Das Displaybild kann weiterhin kurz seitlich zucken. Mit eingebautem Bluetooth-Sender blieb der Bildschirm am Testgerät zweimal beim ersten Einschalten nach langer Pause dunkel, ein Druck auf RESET half sofort. Vermutet wird eine zu schwache Stromversorgung beim Einschalten.
+
 ## v26.12.7
 
 ### Neu

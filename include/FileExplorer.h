@@ -71,6 +71,13 @@ struct FileExplorerConfig
     {
         extensionCount = 0;
     }
+
+    /**
+     * @brief Prüft, ob die Endung eines Dateinamens erlaubt ist
+     * @param filename Dateiname mit Endung, Groß- und Kleinschreibung beliebig
+     * @return true, wenn die Endung in allowedExtensions steht oder alle Endungen erlaubt sind
+     */
+    bool isExtensionAllowed(const char *filename) const;
 };
 
 /**
@@ -173,6 +180,13 @@ public:
      * @return true wenn der Dialog angezeigt wird
      */
     bool isActive() const;
+
+    /**
+     * @brief Prüft, ob ein Eintrag ein Systemordner oder eine Systemdatei ist, die keine Auswahl zeigt
+     * @param name Name des Eintrags ohne Pfad
+     * @return true für Einträge wie "System Volume Information" oder "Thumbs.db"
+     */
+    static bool isSystemDirectory(const char *name);
 
 private:
     // ========================================================================
@@ -312,6 +326,7 @@ private:
     Gfx_Sprite *m_viewSprite = nullptr;      ///< Sprite für die Dateiliste
     Gfx_Sprite *m_scrollbarSprite = nullptr; ///< Sprite für die Scrollbar
     Gfx_Sprite *m_statusSprite = nullptr;    ///< Sprite für die Statuszeile
+    Gfx_Sprite *m_pathSprite = nullptr;      ///< Sprite für die Pfadzeile im Header
     uint16_t *m_folderIconSelected = nullptr;   ///< Ordnersymbol auf dem Grund des Auswahlbalkens, im PSRAM
     uint16_t *m_folderUpIconSelected = nullptr; ///< Symbol des übergeordneten Ordners auf dem Grund des Auswahlbalkens, im PSRAM
     Button m_okButton;                       ///< OK-Button
@@ -361,7 +376,6 @@ private:
 
     // Dateioperationen
     void collectFilesFromDirectory(const char *dirPath, std::vector<FileResult> &results) const;
-    bool isSystemDirectory(const char *dirname) const;
     void updateDirectoryStats();
 
     // Zeichenmethoden
@@ -390,7 +404,6 @@ private:
 
     // Helfer
     void formatSize(uint32_t bytes, char *buf, size_t len) const;
-    bool isExtensionAllowed(const char *filename) const;
     void truncateTextToWidth(const char *text, int maxWidth, char *output, size_t outputSize) const;
 };
 

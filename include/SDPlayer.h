@@ -1,6 +1,7 @@
 #ifndef SD_PLAYER_H
 #define SD_PLAYER_H
 
+#include <FS.h>
 #include <JPEGDEC.h>
 
 #include <memory>
@@ -110,6 +111,7 @@ struct CassetteDesign
  * - Animierte Kassetten-Ansicht mit wechselbaren Designs (Tipp auf die Kassette)
  * - Lautstärkeregler und 3-Band-Equalizer
  * - Player-Controls (Play, Pause, Stop, Previous, Next), Halten der Sprungtasten spult
+ * - Zufallswiedergabe: würfelt Titel von der ganzen Karte und hängt sie an die Playlist
  * - Fortschrittsanzeige mit Zeitangabe, Tippen springt, Ziehen scrubbt
  * - Sleep-Timer mit Uhr-Anzeige
  * - Integration mit AudioManager für Echtzeit-Audiodaten
@@ -432,6 +434,17 @@ private:
     static constexpr size_t COVER_EVENT_RESERVE_CAPACITY = 8;     ///< Initiale Kapazität für Cover-Events
 
     // ===================================================================
+    // Zufallswiedergabe
+    // ===================================================================
+
+    static constexpr uint8_t SHUFFLE_MAX_ATTEMPTS = 12;          ///< Neuanfänge des Zufallswegs je Titel nach Sackgassen oder schon gelisteten Titeln
+    static constexpr uint8_t SHUFFLE_MAX_DEPTH = 20;             ///< Tiefste Ordnerebene des Zufallswegs unter der Wurzel
+    static constexpr uint16_t SHUFFLE_MAX_ENTRIES = 300;         ///< Gelesene Einträge je Ordner, weitere bleiben unberücksichtigt
+    static constexpr uint8_t SHUFFLE_MAX_FAILURES = 5;           ///< Nicht abspielbare Titel in Folge, nach denen die Zufallswiedergabe endet
+    static constexpr uint32_t SHUFFLE_STEP_BUDGET_US = 8000;     ///< Lesezeit des Zufallswegs je Frame in Mikrosekunden, mindestens ein Eintrag wird gelesen
+    static constexpr size_t SHUFFLE_PLAYLIST_LIMIT = PLAYLIST_RESERVE_CAPACITY; ///< Ab dieser Playlistlänge fällt für jeden zufälligen Titel der älteste weg
+
+    // ===================================================================
     // Kernkomponenten
     // ===================================================================
 
@@ -452,13 +465,16 @@ private:
     // Buttons
     // ===================================================================
 
-    Button m_controlButtons[4];                        ///< Control-Buttons: "durchs.", "leeren", "reset", Hauptmenü/Sleep-Timer
-    Button m_playerButtons[5];                         ///< Player-Buttons: Previous, Play, Pause, Stop, Next
-    static const SdPlayerButton m_buttonDefs[4];       ///< Statische Definitionen für Control-Buttons
-    static const SdPlayerButton m_playerButtonDefs[5]; ///< Statische Definitionen für Player-Buttons
-    bool m_wasPressed[4] = {false};                    ///< Zustand der Control-Buttons
-    bool m_wasPlayerPressed[5] = {false};              ///< Zustand der Player-Buttons
-    unsigned long m_pressTime[4] = {0};                ///< Press-Zeit der Control-Buttons
+    static constexpr int CONTROL_BUTTON_COUNT = 5; ///< Anzahl der Control-Buttons
+    static constexpr int SHUFFLE_BUTTON = 4;       ///< Index der Taste für die Zufallswiedergabe in m_controlButtons
+
+    Button m_controlButtons[CONTROL_BUTTON_COUNT];                  ///< Control-Buttons: Dateiauswahl, Liste leeren, Zurücksetzen, Hauptmenü/Sleep-Timer, Zufallswiedergabe
+    Button m_playerButtons[5];                                      ///< Player-Buttons: Previous, Play, Pause, Stop, Next
+    static const SdPlayerButton m_buttonDefs[CONTROL_BUTTON_COUNT]; ///< Statische Definitionen für Control-Buttons
+    static const SdPlayerButton m_playerButtonDefs[5];              ///< Statische Definitionen für Player-Buttons
+    bool m_wasPressed[CONTROL_BUTTON_COUNT] = {false};              ///< Zustand der Control-Buttons
+    bool m_wasPlayerPressed[5] = {false};                           ///< Zustand der Player-Buttons
+    unsigned long m_pressTime[CONTROL_BUTTON_COUNT] = {0};          ///< Press-Zeit der Control-Buttons
     unsigned long m_playerPressTime[5] = {0};          ///< Press-Zeit der Player-Buttons
     bool m_seekHoldTriggered = false;                  ///< Halten einer Sprungtaste hat das Spulen ausgelöst, das Loslassen springt dann keinen Titel
     uint32_t m_lastSeekStepMs = 0;                     ///< Zeitpunkt des letzten Spulschritts
@@ -554,6 +570,25 @@ private:
     bool m_playlistFinished = false;    ///< Flag: Playlist komplett abgespielt
 
     // ===================================================================
+    // Zufallswiedergabe
+    // ===================================================================
+
+    bool m_shuffleActive = false;    ///< Zufallswiedergabe eingeschaltet, wird nicht gespeichert
+    bool m_shuffleButtonLit = false; ///< Zustand, den die Taste zuletzt gezeigt hat
+    bool m_shuffleWalking = false;   ///< Ein Zufallsweg sucht gerade einen Titel
+    bool m_shuffleStartNow = false;  ///< Der nächste gefundene Titel startet sofort, beim Einschalten und wenn die Wiedergabe am Listenende wartet
+    bool m_shufflePickIsDir = false; ///< Der gewürfelte Eintrag in m_shufflePick ist ein Ordner
+    uint8_t m_shuffleDepth = 0;      ///< Ordnerebene des Wegs, die Wurzel hat 0
+    uint8_t m_shuffleAttempts = 0;   ///< Neuanfänge des Wegs für den gesuchten Titel
+    uint8_t m_shuffleFailures = 0;   ///< Nicht abspielbare Titel in Folge, ein gestarteter Titel setzt auf 0
+    uint16_t m_shuffleRead = 0;      ///< Gelesene Einträge im aktuellen Ordner
+    uint16_t m_shuffleSeen = 0;      ///< Davon wählbare Einträge, jeder wird mit Wahrscheinlichkeit 1/m_shuffleSeen der neue Wurf
+    int m_shuffleSpareIndex = -1;    ///< Playlist-Index eines schon gelisteten Wurfs als Ersatz, -1 ohne
+    File m_shuffleDir;               ///< Geöffneter Ordner des Wegs, wird über mehrere Frames gelesen
+    char m_shufflePath[256] = {0};   ///< Pfad des geöffneten Ordners
+    char m_shufflePick[256] = {0};   ///< Pfad des bisher gewürfelten Eintrags im geöffneten Ordner
+
+    // ===================================================================
     // Metadaten
     // ===================================================================
 
@@ -604,7 +639,8 @@ private:
     // ===================================================================
     // Uhr
     // ===================================================================
-    int m_lastDrawnSecond = -1; ///< Zuletzt gezeichnete Sekunde
+    int m_lastDrawnSecond = -1;       ///< Zuletzt gezeichnete Sekunde
+    bool m_digitalClockShown = false; ///< Digitaluhr wurde seit dem letzten Wechsel zur Analoguhr gezeichnet
 
     // ===================================================================
     // Album-Cover
@@ -668,6 +704,13 @@ private:
     // Playlist-Helfer
     bool isFileInPlaylist(const char *path) const;
 
+    /**
+     * @brief Sucht einen Dateipfad in der Playlist
+     * @param path Vollständiger Dateipfad
+     * @return Index in m_playlist, -1 wenn der Pfad nicht enthalten ist
+     */
+    int findInPlaylist(const char *path) const;
+
     // Zeichenfunktionen
     void drawProgressBar();
 
@@ -712,8 +755,9 @@ private:
      * @param y Y-Position der Uhr
      * @param remainingMinutes Verbleibende Minuten (für Sleep-Timer)
      * @param remainingSeconds Verbleibende Sekunden (für Sleep-Timer)
+     * @param totalSeconds Gewählte Dauer des Sleep-Timers in Sekunden, sie entspricht dem vollen Balken
      */
-    void drawDigitalClock(bool init, int32_t x = 0, int32_t y = 0, int remainingMinutes = 0, int remainingSeconds = 0);
+    void drawDigitalClock(bool init, int32_t x = 0, int32_t y = 0, int remainingMinutes = 0, int remainingSeconds = 0, int totalSeconds = 0);
 
     // Scroll-Physik
     void updateScrollPhysics();
@@ -752,6 +796,82 @@ private:
     void playCurrentTrack();
     void clearPlaylist();
     void stopPlayerImmediately();
+
+    // Zufallswiedergabe
+
+    /**
+     * @brief Schaltet die Zufallswiedergabe ein, der erste gefundene Titel startet sofort
+     */
+    void startShuffle();
+
+    /**
+     * @brief Schaltet die Zufallswiedergabe aus und bricht einen laufenden Zufallsweg ab
+     *
+     * Die Taste zeigt den neuen Zustand im nächsten freien Frame über updateShuffleButton().
+     */
+    void stopShuffle();
+
+    /**
+     * @brief Führt die Zufallswiedergabe je Frame weiter
+     *
+     * Ist der laufende Titel der letzte der Playlist oder wartet die Wiedergabe auf den nächsten, beginnt ein Zufallsweg. Ein laufender Weg liest seinen Ordner im Zeitbudget SHUFFLE_STEP_BUDGET_US weiter. Läuft nur im dialogfreien Frame.
+     */
+    void updateShuffle();
+
+    /**
+     * @brief Beginnt einen Zufallsweg in der Wurzel der Karte
+     */
+    void beginShuffleWalk();
+
+    /**
+     * @brief Öffnet den nächsten Ordner des Zufallswegs, gelesen wird er ab dem nächsten Frame
+     * @param path Vollständiger Ordnerpfad
+     * @param depth Ordnerebene unter der Wurzel
+     *
+     * Ein nicht lesbarer Ordner beginnt den Weg über restartShuffleWalk() neu.
+     */
+    void openShuffleFolder(const char *path, uint8_t depth);
+
+    /**
+     * @brief Liest Einträge des geöffneten Ordners, bis das Zeitbudget verbraucht oder der Ordner zu Ende ist
+     *
+     * Wählbar sind sichtbare Ordner bis SHUFFLE_MAX_DEPTH und Dateien mit den Endungen der Dateiauswahl, Systemordner nicht. Jeder wählbare Eintrag hat am Ende dieselbe Chance, ohne dass der Ordner zwischengespeichert wird.
+     */
+    void stepShuffleWalk();
+
+    /**
+     * @brief Wertet den fertig gelesenen Ordner aus
+     *
+     * Ein gewürfelter Ordner führt eine Ebene tiefer, ein neuer Titel kommt an die Playlist. Ein schon gelisteter Titel wird Ersatz, außer er läuft gerade, und der Weg beginnt neu, ebenso nach einem Ordner ohne wählbaren Eintrag.
+     */
+    void finishShuffleFolder();
+
+    /**
+     * @brief Beginnt den Zufallsweg nach einer Sackgasse neu in der Wurzel
+     *
+     * Nach SHUFFLE_MAX_ATTEMPTS Versuchen rückt der Ersatz ans Ende der Playlist. Ohne Ersatz endet die Zufallswiedergabe, im Stopp mit der Meldung "Keine Titel".
+     */
+    void restartShuffleWalk();
+
+    /**
+     * @brief Hängt den gefundenen Titel an die Playlist und startet ihn bei Bedarf
+     * @param spareIndex Playlist-Index des Ersatzes, der ans Ende rückt, oder -1 für den neuen Titel in m_shufflePick
+     *
+     * Hat die Playlist SHUFFLE_PLAYLIST_LIMIT Einträge, fällt für einen neuen Titel der älteste weg, nie der aktuelle. Mit m_shuffleStartNow startet der Titel sofort.
+     */
+    void appendShuffleTrack(int spareIndex);
+
+    /**
+     * @brief Springt bei Zufallswiedergabe über einen nicht abspielbaren Titel
+     *
+     * Fehlt der nächste Titel noch, startet ihn der Zufallsweg, sobald er gefunden ist. Nach SHUFFLE_MAX_FAILURES nicht abspielbaren Titeln in Folge endet die Zufallswiedergabe.
+     */
+    void skipFailedShuffle();
+
+    /**
+     * @brief Zeichnet die Taste der Zufallswiedergabe neu, wenn sich der Zustand geändert hat: aus in 0x5370, an in Orange 0xFD20
+     */
+    void updateShuffleButton();
 
     // Callbacks
     void onMessageBoxResult(bool confirmed);

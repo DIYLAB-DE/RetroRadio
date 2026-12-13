@@ -23,8 +23,8 @@ enum class SDPlayerKey : uint16_t
     // Statuszeile und Playlist-Platzhalter
     // ===================================================================
     SDPLAYER_PLAYLIST_EMPTY,      ///< "Keine Titel" / "No tracks"
-    SDPLAYER_PLAYLIST_HINT_1,     ///< "Tippe auf 'durchs.' und" / "Tap 'browse' and pick"
-    SDPLAYER_PLAYLIST_HINT_2,     ///< "wähle Ordner oder Titel" / "folders or tracks"
+    SDPLAYER_PLAYLIST_HINT_1,     ///< "Tippe auf das Ordnersymbol" / "Tap the folder icon and pick"
+    SDPLAYER_PLAYLIST_HINT_2,     ///< "und wähle Ordner oder Titel" / "folders or tracks"
     SDPLAYER_STATUS_NO_PLAYBACK,  ///< "keine Wiedergabe" / "no playback"
     SDPLAYER_STATUS_PLAYLIST_END, ///< "Playlist beendet" / "Playlist ended"
 
@@ -35,12 +35,6 @@ enum class SDPlayerKey : uint16_t
     SDPLAYER_ALBUM_UNKNOWN, ///< "Album unbekannt" / "Unknown album"
 
     // ===================================================================
-    // Control-Buttons (Browse und Clear sind übersetzbar)
-    // ===================================================================
-    SDPLAYER_BTN_BROWSE, ///< "durchs." / "browse"
-    SDPLAYER_BTN_CLEAR,  ///< "leeren" / "clear"
-
-    // ===================================================================
     // Format-Strings (Platzhalter siehe Doku am jeweiligen Key)
     // ===================================================================
     SDPLAYER_TRACK_INFO_FORMAT, ///< "Track: {0:%d}/{1:%d}" - {0}=aktueller Track, {1}=Gesamtanzahl
@@ -48,7 +42,7 @@ enum class SDPlayerKey : uint16_t
     SDPLAYER_SD_NONE,                     ///< "Keine SD-Karte" / "No SD card"
     SDPLAYER_PLAYLIST_SUMMARY_FORMAT,     ///< "{0:%d} Titel | {1}" - {0}=Anzahl, {1}=Ordnername
     SDPLAYER_PLAYLIST_SUMMARY_ONE_FORMAT, ///< "1 Titel | {0}" - {0}=Ordnername
-    SDPLAYER_HINT_ADD_TRACKS,             ///< "Titel mit 'durchs.' hinzufügen" / "Add tracks with 'browse'"
+    SDPLAYER_HINT_ADD_TRACKS,             ///< "Titel per Ordnersymbol" / "Add tracks via folder icon"
 
     // ===================================================================
     // MessageBox-Texte

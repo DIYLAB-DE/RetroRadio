@@ -16,6 +16,7 @@
 
 #include "Button.h"
 
+#include <algorithm>
 #include <cmath>
 #include <cstdlib>
 #include <cstring>
@@ -315,6 +316,14 @@ void Button::drawSymbolFromLabel(const char *label, int16_t x, int16_t y, uint16
         drawDeleteSymbol(x, y, size, symbolColor);
     else if (isHome)
         drawHomeSymbol(x, y, size, symbolColor);
+    else if (strncmp(label, "^RESET", 6) == 0)
+        drawResetSymbol(x, y, size, symbolColor);
+    else if (strncmp(label, "^OPEN", 5) == 0)
+        drawOpenFolderSymbol(x, y, size, symbolColor);
+    else if (strncmp(label, "^TRASH", 6) == 0)
+        drawTrashSymbol(x, y, size, symbolColor);
+    else if (strncmp(label, "^SHUFFLE", 8) == 0)
+        drawShuffleSymbol(x, y, size, symbolColor);
     else if (strncmp(label, "^SET", 4) == 0)
         drawSettingsSymbol(x, y, size, symbolColor);
     else if (strncmp(label, "^BACK", 5) == 0)
@@ -625,6 +634,166 @@ void Button::drawHomeSymbol(int16_t x, int16_t y, int16_t size, uint16_t color)
         target()->drawWideLine(lastX, lastY, nextX, nextY, STROKE_RADIUS * scale, color);
         lastX = nextX;
         lastY = nextY;
+    }
+}
+
+/**
+ * @brief Zeichnet den Kreispfeil zum Zurücksetzen nach Arrow Counter Clockwise Bold von Phosphor Icons (MIT).
+ */
+void Button::drawResetSymbol(int16_t x, int16_t y, int16_t size, uint16_t color)
+{
+    // Phosphor zeichnet einen Bogen mit Radius 88 um die Mitte von (67.59,192) gegen den Uhrzeigersinn bis (65.77,65.77) und von dort eine Gerade zur Pfeilecke (24,104).
+    // drawWideLine setzt nur ganze Bildpunkte, ein Bogen aus Teilstücken würde eckig und an jedem Stoß doppelt geglättet. Deshalb bekommt jeder Bildpunkt seine Deckung einmal aus dem kleinsten Abstand zur Mittellinie.
+    constexpr float GRID_SIZE = 32.0f;                ///< Bezugsgröße der Kontur in Bildpunkten
+    constexpr float STROKE_RADIUS = 1.5f;             ///< Halbe Strichbreite im Bezugsraster, Phosphor Bold zeichnet 24 von 256
+    constexpr float ARC_RADIUS = 11.0f;               ///< Bogenradius im 32er-Raster (88 von 256)
+    constexpr float START_X = -7.55f, START_Y = 8.0f; ///< Bogenanfang links unten (67.59,192)
+    constexpr float END_X = -7.78f, END_Y = -7.78f;   ///< Bogenende links oben (65.77,65.77)
+    static constexpr float LINES[][4] = {
+        {END_X, END_Y, -13.0f, -3.0f},  ///< Gerade vom Bogenende zur Pfeilecke
+        {-13.0f, -9.0f, -13.0f, -3.0f}, ///< Pfeilspitze senkrecht
+        {-13.0f, -3.0f, -7.0f, -3.0f}}; ///< Pfeilspitze waagerecht
+    constexpr float LEFT = -13.0f - STROKE_RADIUS;      ///< Linke Ausdehnung im Raster
+    constexpr float RIGHT = ARC_RADIUS + STROKE_RADIUS; ///< Rechte Ausdehnung im Raster
+    constexpr float REACH = ARC_RADIUS + STROKE_RADIUS; ///< Senkrechte Ausdehnung im Raster, zur Mitte symmetrisch
+    const float scale = size / GRID_SIZE;
+    const float stroke = STROKE_RADIUS * scale;
+
+    // Der Bogen deckt die Winkel vom Bogenende über rechts bis zum Bogenanfang (y-Achse nach unten), die Lücke liegt links
+    const float arcFrom = atan2f(END_Y, END_X);
+    const float arcTo = atan2f(START_Y, START_X);
+    const auto segment = [](float px, float py, const float *l)
+    {
+        const float dx = l[2] - l[0];
+        const float dy = l[3] - l[1];
+        const float t = std::clamp(((px - l[0]) * dx + (py - l[1]) * dy) / (dx * dx + dy * dy), 0.0f, 1.0f);
+        return hypotf(px - l[0] - t * dx, py - l[1] - t * dy);
+    };
+    const int x0 = x + static_cast<int>(floorf(LEFT * scale)) - 1;
+    const int x1 = x + static_cast<int>(ceilf(RIGHT * scale)) + 1;
+    const int y0 = y - static_cast<int>(ceilf(REACH * scale)) - 1;
+    const int y1 = y + static_cast<int>(ceilf(REACH * scale)) + 1;
+
+    auto *gfx = target();
+    gfx->startWrite();
+    for (int py = y0; py <= y1; ++py)
+    {
+        for (int px = x0; px <= x1; ++px)
+        {
+            // Abstände im Raster, die Bildpunktmitte liegt auf der ganzen Koordinate
+            const float gx = (px - x) / scale;
+            const float gy = (py - y) / scale;
+            const float angle = atan2f(gy, gx);
+            float distance = (angle >= arcFrom && angle <= arcTo) ? fabsf(hypotf(gx, gy) - ARC_RADIUS)
+                                                                  : std::min(hypotf(gx - START_X, gy - START_Y), hypotf(gx - END_X, gy - END_Y));
+            for (const auto &line : LINES)
+                distance = std::min(distance, segment(gx, gy, line));
+
+            // Deckung aus dem Abstand des Randes zur Bildpunktmitte in Bildpunkten, ein Bildpunkt breiter Übergang
+            const float cover = std::clamp(stroke + 0.5f - distance * scale, 0.0f, 1.0f);
+            if (cover >= 1.0f)
+                gfx->drawPixel(px, py, color);
+            else if (cover > 0.0f)
+                gfx->fillRectAlpha(px, py, 1, 1, static_cast<uint8_t>(lroundf(cover * 255.0f)), color);
+        }
+    }
+    gfx->endWrite();
+}
+
+/**
+ * @brief Zeichnet den offenen Ordner nach Folder Open Bold von Phosphor Icons (MIT).
+ */
+void Button::drawOpenFolderSymbol(int16_t x, int16_t y, int16_t size, uint16_t color)
+{
+    // Die Phosphor-Ecken mit Radius 8 laufen spitz aus, die Ecken liegen auf den verlängerten Kanten
+    static constexpr float BACK[][2] = {{-12.0f, 10.0f}, {-12.0f, -9.0f}, {-4.0f, -9.0f}, {0.0f, -6.0f}, {10.0f, -6.0f}, {10.0f, -1.5f}}; ///< Rückwand mit Reiter
+    static constexpr float FRONT[][2] = {{-12.0f, 10.0f}, {-8.0f, -1.5f}, {14.41f, -1.5f}, {10.39f, 10.0f}};                              ///< Aufgeklappte Vorderseite
+    drawPhosphorPath(BACK, sizeof(BACK) / sizeof(BACK[0]), false, x, y, size, color);
+    drawPhosphorPath(FRONT, sizeof(FRONT) / sizeof(FRONT[0]), true, x, y, size, color);
+}
+
+/**
+ * @brief Zeichnet den Papierkorb nach Trash Bold von Phosphor Icons (MIT).
+ */
+void Button::drawTrashSymbol(int16_t x, int16_t y, int16_t size, uint16_t color)
+{
+    // Die Phosphor-Ecken mit Radius 8 und 16 laufen spitz aus
+    static constexpr float LID[][2] = {{11.0f, -8.5f}, {-11.0f, -8.5f}};                                    ///< Deckelkante
+    static constexpr float BODY[][2] = {{9.0f, -8.5f}, {9.0f, 11.0f}, {-9.0f, 11.0f}, {-9.0f, -8.5f}};       ///< Eimer
+    static constexpr float HANDLE[][2] = {{5.0f, -8.5f}, {5.0f, -13.5f}, {-5.0f, -13.5f}, {-5.0f, -8.5f}};   ///< Griff
+    static constexpr float SLOTS[][2][2] = {{{-3.0f, -3.0f}, {-3.0f, 5.0f}}, {{3.0f, -3.0f}, {3.0f, 5.0f}}}; ///< Zwei senkrechte Rillen
+    drawPhosphorPath(LID, sizeof(LID) / sizeof(LID[0]), false, x, y, size, color);
+    drawPhosphorPath(BODY, sizeof(BODY) / sizeof(BODY[0]), false, x, y, size, color);
+    drawPhosphorPath(HANDLE, sizeof(HANDLE) / sizeof(HANDLE[0]), false, x, y, size, color);
+    for (const auto &slot : SLOTS)
+        drawPhosphorPath(slot, 2, false, x, y, size, color);
+}
+
+/**
+ * @brief Zeichnet das Symbol der Zufallswiedergabe nach Shuffle Bold von Phosphor Icons (MIT).
+ */
+void Button::drawShuffleSymbol(int16_t x, int16_t y, int16_t size, uint16_t color)
+{
+    // Phosphor zeichnet die Bögen mit Radius 64 um (55.06,136), (200.94,120), (200.94,136) und (55.06,120), im 32er-Raster Radius 8. Winkel in Grad im Uhrzeigersinn ab rechts, weil die y-Achse nach unten zeigt.
+    constexpr float ARC_RADIUS = 8.0f;      ///< Bogenradius im 32er-Raster
+    constexpr float ARC_CENTER_X = 9.1175f; ///< Waagerechter Abstand der Bogenmitten zur Symbolmitte
+    constexpr int ARC_SEGMENTS = 6;         ///< Gerade Teilstücke je Bogen, rund 9 Grad je Stück
+    static constexpr float HEAD_TOP[][2] = {{10.0f, -10.0f}, {13.0f, -7.0f}, {10.0f, -4.0f}}; ///< Pfeilspitze oben rechts, der mittlere Punkt ist die Spitze
+    static constexpr float HEAD_BOTTOM[][2] = {{10.0f, 4.0f}, {13.0f, 7.0f}, {10.0f, 10.0f}}; ///< Pfeilspitze unten rechts
+    const auto arc = [](float (*points)[2], int index, float cx, float cy, float from, float to)
+    {
+        for (int i = 0; i <= ARC_SEGMENTS; ++i)
+        {
+            const float angle = (from + (to - from) * i / ARC_SEGMENTS) * PI / 180.0f;
+            points[index + i][0] = cx + ARC_RADIUS * cosf(angle);
+            points[index + i][1] = cy + ARC_RADIUS * sinf(angle);
+        }
+        return index + ARC_SEGMENTS + 1;
+    };
+
+    // Durchgehender Zug von links oben nach rechts unten, die Schräge verbindet die beiden Bögen
+    float cross[2 * (ARC_SEGMENTS + 1) + 2][2];
+    cross[0][0] = -12.0f;
+    cross[0][1] = -7.0f;
+    int count = arc(cross, 1, -ARC_CENTER_X, 1.0f, -90.0f, -35.54f);
+    count = arc(cross, count, ARC_CENTER_X, -1.0f, 144.46f, 90.0f);
+    cross[count][0] = 13.0f;
+    cross[count][1] = 7.0f;
+    drawPhosphorPath(cross, count + 1, false, x, y, size, color);
+
+    // Die beiden kurzen Züge enden vor der Schräge und laufen unterbrochen darunter durch
+    float top[ARC_SEGMENTS + 2][2];
+    count = arc(top, 0, ARC_CENTER_X, 1.0f, -138.82f, -90.0f);
+    top[count][0] = 13.0f;
+    top[count][1] = -7.0f;
+    drawPhosphorPath(top, count + 1, false, x, y, size, color);
+
+    float bottom[ARC_SEGMENTS + 2][2];
+    bottom[0][0] = -12.0f;
+    bottom[0][1] = 7.0f;
+    count = arc(bottom, 1, -ARC_CENTER_X, -1.0f, 90.0f, 41.18f);
+    drawPhosphorPath(bottom, count, false, x, y, size, color);
+
+    drawPhosphorPath(HEAD_TOP, 3, false, x, y, size, color);
+    drawPhosphorPath(HEAD_BOTTOM, 3, false, x, y, size, color);
+}
+
+/**
+ * @brief Zeichnet einen Linienzug einer Phosphor-Bold-Kontur mit runden Enden.
+ */
+void Button::drawPhosphorPath(const float (*points)[2], size_t count, bool closed, int16_t x, int16_t y, int16_t size, uint16_t color)
+{
+    constexpr float GRID_SIZE = 32.0f;    ///< Bezugsgröße der Kontur in Bildpunkten
+    constexpr float STROKE_RADIUS = 1.5f; ///< Halbe Strichbreite im Bezugsraster, Phosphor Bold zeichnet 24 von 256
+    if (count < 2)
+        return;
+
+    const float scale = size / GRID_SIZE;
+    for (size_t i = closed ? 0 : 1; i < count; ++i)
+    {
+        const auto &from = points[i == 0 ? count - 1 : i - 1];
+        const auto &to = points[i];
+        target()->drawWideLine(x + from[0] * scale, y + from[1] * scale, x + to[0] * scale, y + to[1] * scale, STROKE_RADIUS * scale, color);
     }
 }
 

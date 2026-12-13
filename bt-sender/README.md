@@ -6,7 +6,7 @@ Firmware für einen M5Stamp Pico (ESP32-PICO-D4), der den Ton des RetroRadio an 
 
 Bauteile, Verdrahtung, Flashen und Bedienung stehen in der Anleitung [Bluetooth-Sender](../docs/Bluetooth-Sender.md). Diese Seite beschreibt Anschlüsse, Protokoll und Verhalten des Pico für alle, die die Firmware ändern oder prüfen möchten.
 
-Firmwarestand: `V24`. Lizenz: GPL-3.0 wie das Hauptprojekt, die Bibliothek ESP32-A2DP von Phil Schatzmann steht unter Apache-2.0 ([Lizenzen und Herkunft](../docs/LIZENZEN.md)).
+Firmwarestand: v2.5. Der Pico meldet `2.5`, das Radio stellt das „v“ davor. Lizenz: GPL-3.0 wie das Hauptprojekt, die Bibliothek ESP32-A2DP von Phil Schatzmann steht unter Apache-2.0 ([Lizenzen und Herkunft](../docs/LIZENZEN.md)).
 
 ## Anschlüsse
 
@@ -91,6 +91,7 @@ Zur Fehlersuche gibt es über UART0 weitere Befehle:
 
 - Gegenüber Kopfhörern und Lautsprechern heißt der Pico `RetroRadio` mit den letzten sechs Stellen seiner Adresse, so lassen sich mehrere Sender unterscheiden.
 - Nach dem Start wartet der Pico 15 s lang, ob sich das gespeicherte Gerät von selbst meldet, und ruft es dann bis zu dreimal im Abstand von 5 s an. Andere Geräte weist er ab. Während er ein Gerät anwählt, nimmt er nur dieses an.
+- Nach `TRENNE` oder `VERGISS` ist der Pico nicht mehr ansprechbar und weist jede Verbindung ab, auch eine, die ein eben abgebrochener Versuch erst danach herstellt. Das gilt bis zum nächsten `VERBINDE` oder Neustart des Pico.
 - Jede Verbindung beginnt stumm, bis das Radio `STUMM AUS` schickt.
 - Der NVS-Speicher hält Kopplungsschlüssel, die Adresse des zuletzt verbundenen Geräts und dessen Lautstärke. Ohne gespeicherten Wert beginnt die Lautstärke bei 38 von 127.
 

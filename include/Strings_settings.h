@@ -196,7 +196,7 @@ enum class SettingsKey : uint16_t
     // Wetter-Panel
     // ===================================================================
     SETTINGS_WEATHER_TITLE,         ///< "Wetter" / "Weather"
-    SETTINGS_WEATHER_SUBTITLE,      ///< "Standort über Postleitzahl" / "Location via postal code"
+    SETTINGS_WEATHER_SUBTITLE,      ///< "Postleitzahl, Daten von Open-Meteo und OpenStreetMap" / "Postal code, data by Open-Meteo and OpenStreetMap"
     SETTINGS_WEATHER_PLZ_LABEL,     ///< "Postleitzahl" / "Postal code"
     SETTINGS_WEATHER_LOCATION_LABEL,///< "Ort" / "Place"
     SETTINGS_WEATHER_COORDS_LABEL,  ///< "Koordinaten" / "Coordinates"
@@ -382,6 +382,7 @@ enum class SettingsKey : uint16_t
     SETTINGS_BT_HINT_BUSY, ///< "Gerade beschäftigt, bitte noch einmal versuchen." / "Busy right now, please try again."
     SETTINGS_BT_FORGET_TITLE, ///< "Gerät vergessen" / "Forget device"
     SETTINGS_BT_FORGET_MSG, ///< "Das Radio verbindet sich danach nicht mehr mit diesem Gerät." / "The radio will no longer connect to this device."
+    SETTINGS_BT_FIRMWARE_FMT, ///< "Bluetooth-Sender {0}" / "Bluetooth transmitter {0}", Firmwarestand des Senders rechts in der Titelbox
 
     SETTINGS_KEY_COUNT ///< Endmarker für Sanity-Checks
 };
