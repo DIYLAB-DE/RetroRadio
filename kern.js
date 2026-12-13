@@ -52,6 +52,16 @@ function pfadErlaubt(pfad) {
 export const FIREFOX_AB = 160; // älteste Firefox-Version, mit der der Ablauf an einem Gerät geprüft ist
 
 /**
+ * Ob der Browser auf einem Smartphone oder Tablet läuft. Auf Android-Tablets kann mobile in navigator.userAgentData false sein, deshalb zählt zusätzlich die Browserkennung. In der Desktopansicht gibt sich ein Android-Browser als Rechner aus und wird nicht erkannt.
+ * @param {{mobile?: boolean} | undefined} daten navigator.userAgentData, undefined in Browsern ohne diese Schnittstelle
+ * @param {string} kennung navigator.userAgent
+ * @returns {boolean} true für Smartphone oder Tablet
+ */
+export function istMobil(daten, kennung) {
+  return daten?.mobile === true || /Android|iPhone|iPad|iPod/i.test(kennung);
+}
+
+/**
  * Ob der Browser für den Web-Flasher freigegeben ist. Freigegeben sind Browser auf Chromium-Grundlage (Chrome, Edge, Opera) und Firefox ab FIREFOX_AB am Rechner. Andere Browser und ältere Firefox-Versionen bleiben gesperrt, auch wenn sie Web Serial anbieten, ebenso Smartphones und Tablets: Mit ihnen ist der Ablauf nicht geprüft.
  * @param {{serial: boolean, marken: string[] | null, mobil: boolean, firefox: number | null}} merkmale Web Serial vorhanden, Markennamen aus navigator.userAgentData (null, wenn der Browser sie nicht nennt), mobiles Gerät, Hauptversion von Firefox (null in anderen Browsern)
  * @returns {string | null} Textschlüssel des Hinweises, null für einen freigegebenen Browser

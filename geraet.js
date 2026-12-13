@@ -1,7 +1,7 @@
 /** Zugriff auf das Radio über Web Serial und esptool-js. Nur diese Datei kennt die Bibliothek, die Seite arbeitet mit dem Objekt aus verbindeGeraet(). */
 
 import { ESPLoader, Transport } from "./esptool-js/bundle.js";
-import { CHIP_NAME, FlasherFehler, RADIO_KENNUNGEN, istRadioAnschluss, istUartAnschluss, md5Hex, pruefeBrowser } from "./kern.js";
+import { CHIP_NAME, FlasherFehler, RADIO_KENNUNGEN, istMobil, istRadioAnschluss, istUartAnschluss, md5Hex, pruefeBrowser } from "./kern.js";
 
 const ROM_BAUD = 115200; // Geschwindigkeit des ROM-Bootloaders. An der Buchse USB bleibt es dabei: Dort wirkt die Geschwindigkeit nicht, und esptool-js schließt den Anschluss dann nicht für einen Wechsel.
 const UART_BAUD = 921600; // Übertragung über die Buchse UART, dieselbe Geschwindigkeit wie beim Upload aus PlatformIO
@@ -29,7 +29,7 @@ export function browserHinweis() {
     firefox: firefox ? Number(firefox[1]) : null,
     serial: "serial" in navigator,
     marken: daten?.brands?.map((marke) => marke.brand) ?? null,
-    mobil: daten?.mobile ?? /Android|iPhone|iPad|iPod/i.test(navigator.userAgent),
+    mobil: istMobil(daten, navigator.userAgent),
   });
 }
 
