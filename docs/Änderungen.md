@@ -2,6 +2,16 @@
 
 [RetroRadio](../README.md) > [Dokumentation](../README.md#dokumentation) > Änderungen
 
+## v26.12.14
+
+### Neu
+
+- **Kyrillische Schrift:** Sendernamen und Titel in kyrillischer Schrift, etwa von russischen und ukrainischen Sendern, erscheinen lesbar statt als Kästchen. Das gilt für Infozeile und Senderskala im Radio, die Senderauswahl der Tagesansicht, die Dateiauswahl sowie Titelliste, Coverfeld und Infozeile im SD-Player. Enthalten ist das kyrillische Grundalphabet, wie es etwa Russisch, Ukrainisch, Weißrussisch, Bulgarisch und Serbisch verwenden. In der Senderauswahl fehlen nur die seltenen Großbuchstaben Ѐ, Ѓ, Ќ, Ѝ und Ґ.
+
+### Behoben
+
+- **Coverfeld ohne Cover:** Hat ein Titel kein Cover, stehen im SD-Player oben links im Coverfeld die Anfangsbuchstaben seines Namens. Bei kyrillischen Namen stand dort ein rotes „?“, Namen mit Umlaut oder Akzent ergaben oft falsche Buchstaben, etwa „RIB“ für „Ärger im Büro“. Jetzt zählen Ä, Ö und Ü als A, O und U. Beginnt ein Wort mit einem Zeichen, das die Schrift der Anfangsbuchstaben nicht kennt, etwa einem kyrillischen Buchstaben, bleibt die Stelle leer.
+
 ## v26.12.13
 
 Wer einen [Bluetooth-Sender](Bluetooth-Sender.md) eingebaut hat, muss den Pico neu flashen. Die Korrektur beim Abbrechen des Verbindens steckt in seiner Firmware v2.5, das Update des Radios allein bringt sie nicht mit. Wie das geht, steht im Abschnitt [Pico flashen](Bluetooth-Sender.md#pico-flashen). Welchen Stand der Pico hat, zeigt nach dem Update des Radios die Seite **Einstellungen -> Bluetooth** rechts in der Titelbox. Die Zählung ist neu, v2.5 folgt auf V24.
